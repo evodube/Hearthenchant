@@ -911,7 +911,7 @@ float4 PSFx(FXOut i) : SV_Target
 		return float4(c * i.c.a * f * gain, 0);
 	}
 	if (m < 0.5) {
-		f = texFxGlow.Sample(smpWrap, i.u.xy).a;
+		f = texFxGlow.Sample(smpClamp, i.u.xy).a;  // (clamped: wrapped, its far edge bled in at the card's border)
 	} else if (m < 1.5) {
 		float d = abs(i.u.y - 0.5) * 2.0;
 		f = exp(-d * d * 4.0) * (1.0 - smoothstep(0.7, 1.0, d));
@@ -922,7 +922,7 @@ float4 PSFx(FXOut i) : SV_Target
 		c *= t.rgb;
 		f = t.a;
 	} else if (m < 4.5) {
-		float4 t = texFxCandle.Sample(smpWrap, i.u.xy);
+		float4 t = texFxCandle.Sample(smpClamp, i.u.xy);
 		c *= t.rgb;
 		f = t.a;
 	} else if (m > 5.5 && m < 6.5) {

@@ -332,7 +332,7 @@ namespace Enchant
 		struct Props
 		{
 			Scene::Id bench = -1, item = -1, gems[3]{ -1, -1, -1 };
-			bool      itemFit = false, gemFit = false;
+			bool      itemFit = false, gemFit = false, benchFit = false;
 			Vec3      itemLo, itemHi, gemLo, gemHi;
 			double    itemScale = 1, itemRot = 0;
 		} P;
@@ -816,7 +816,7 @@ namespace Enchant
 			g_lay.R = Rr;
 			g_lay.zr = kTableZ + thick + 0.8;
 			g_lay.GR = std::max(Rr * 1.55, 36.0);
-			g_lay.gemZ = kTableZ + 24;
+			g_lay.gemZ = kTableZ + 7;  // just over the table, close to the bench
 			for (int i = 0; i < 3; ++i) {
 				const double r = g_lay.GR * (i == 1 ? 0.62 : 1.0);
 				g_lay.gems[i].p = { kCenter.x + std::cos(kGemAng[i]) * r, kCenter.y + std::sin(kGemAng[i]) * r, g_lay.gemZ };
@@ -854,6 +854,7 @@ namespace Enchant
 			P.bench = Scene::Add(kEnchanterModel);
 			if (P.bench >= 0) {
 				Scene::Place(P.bench, {}, Quat{}, 1.0f);
+				Scene::Hide(P.bench, true);  // (till it's measured and set where the preview has it)
 			}
 			if (!g_job.model.empty()) {
 				P.item = Scene::Add(g_job.model);
@@ -1049,8 +1050,12 @@ namespace Enchant
 			Vtx(c, u1, 1, m, col, a1);
 			Vtx(d, u0, 1, m, col, a0);
 		}
-		void Sprite(const Vec3& p, double s, const C3& col, double a)
+		// (camera-facing glows are drawn a little toward the eye, by their size: a flat card through a gem or the table
+		// was cut off where it went into it, a hard edge across the soft glow)
+		Vec3 Toward(const Vec3& p, double s) { return p - g_cam.fwd * std::min(s, std::max(0.0, (p - g_cam.eye).Length() - 4.0)); }
+		void Sprite(const Vec3& p0, double s, const C3& col, double a)
 		{
+			const Vec3 p = Toward(p0, s);
 			const Vec3 r = g_cam.right * s, u = g_cam.up * s;
 			const Vec3 A = p - r - u, B = p + r - u, C = p + r + u, D = p - r + u;
 			Vtx(A, 0, 0, 0, col, a), Vtx(B, 1, 0, 0, col, a), Vtx(C, 1, 1, 0, col, a), Vtx(A, 0, 0, 0, col, a), Vtx(C, 1, 1, 0, col, a), Vtx(D, 0, 1, 0, col, a);
@@ -1068,8 +1073,9 @@ namespace Enchant
 			Vtx(A, u0, v1, mode, col, a), Vtx(B, u1, v1, mode, col, a), Vtx(C, u1, v0, mode, col, a);
 			Vtx(A, u0, v1, mode, col, a), Vtx(C, u1, v0, mode, col, a), Vtx(D, u0, v0, mode, col, a);
 		}
-		void SpriteT(const Vec3& p, double w, double h, const C3& col, double a, double mode)
+		void SpriteT(const Vec3& p0, double w, double h, const C3& col, double a, double mode)
 		{
+			const Vec3 p = Toward(p0, std::max(w, h));
 			const Vec3 r = g_cam.right * w, u = g_cam.up * h;
 			const Vec3 A = p - r - u, B = p + r - u, C = p + r + u, D = p - r + u;
 			Vtx(A, 0, 1, mode, col, a), Vtx(B, 1, 1, mode, col, a), Vtx(C, 1, 0, mode, col, a), Vtx(A, 0, 1, mode, col, a), Vtx(C, 1, 0, mode, col, a), Vtx(D, 0, 0, mode, col, a);
@@ -1489,6 +1495,21 @@ namespace Enchant
 			}
 			if (!P.gemFit && P.gems[0] >= 0 && Scene::Bounds(P.gems[0], P.gemLo, P.gemHi)) {
 				P.gemFit = true;
+			}
+			// the enchanter: its mesh drawn without its root's own transform, so it's set by its size where the
+			// preview's is (178 wide, standing on the floor, its middle at y -3.7): the table, the candles' wicks and the
+			// rune's place all as the preview has them
+			if (!P.benchFit && P.bench >= 0) {
+				Vec3 lo, hi;
+				if (Scene::Bounds(P.bench, lo, hi)) {
+					P.benchFit = true;
+					const double w = hi.x - lo.x, sc = w > 1 ? 177.907 / w : 1.0;
+					const Vec3   pos{ -(lo.x + hi.x) / 2 * sc, -3.6908 - (lo.y + hi.y) / 2 * sc, -lo.z * sc };
+					Scene::Place(P.bench, pos, Quat{}, static_cast<float>(sc));
+					Scene::Hide(P.bench, false);
+					spdlog::info("The enchanter measures ({:.1f}, {:.1f}, {:.1f}) .. ({:.1f}, {:.1f}, {:.1f}): set at ({:.1f}, {:.1f}, {:.1f}), scale {:.3f}", lo.x, lo.y, lo.z, hi.x, hi.y,
+						hi.z, pos.x, pos.y, pos.z, sc);
+				}
 			}
 			const C3 ec = ECol(), G = GCol();
 			// the soul gems
@@ -2507,8 +2528,11 @@ namespace Enchant
 			g_loadT += dt;
 			Overlay::TakePresses();
 			Overlay::TakeKeys();
-			const bool itemIn = P.item < 0 || P.itemFit, gemIn = P.gems[0] < 0 || P.gemFit;
-			if ((itemIn && gemIn && g_loadT > 0.25) || g_loadT > 3.0) {
+			const bool itemIn = P.item < 0 || P.itemFit, gemIn = P.gems[0] < 0 || P.gemFit, benchIn = P.bench < 0 || P.benchFit;
+			if ((itemIn && gemIn && benchIn && g_loadT > 0.25) || g_loadT > 3.0) {
+				if (!benchIn) {
+					Scene::Hide(P.bench, false);  // (never measured: as it comes)
+				}
 				if (!itemIn) {
 					spdlog::warn("{}: its mesh never said how big it is: laid out without it", g_job.name);
 					if (P.item >= 0) {
