@@ -1,7 +1,7 @@
 name: build
 
 # Every push runs the rune tests and compiles the plugin (a check, nothing handed out). The installable package goes to the
-# dist branch only when the workflow is run by hand (Actions > build > Run workflow).
+# dist branch only when the workflow is run by hand (Actions > build > Run workflow) or a commit says [dist].
 on:
   push:
   pull_request:
@@ -148,7 +148,7 @@ jobs:
           Copy-Item assets/download/README.txt "$p/"
 
       - name: Publish package to dist branch
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[dist]')
         shell: pwsh
         run: |
           Copy-Item -Recurse package $env:RUNNER_TEMP/dist-out
@@ -161,7 +161,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dist
 
       - name: Upload package
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[dist]')
         uses: actions/upload-artifact@v4
         with:
           name: Hearthenchant
