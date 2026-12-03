@@ -106,7 +106,7 @@ namespace Render3D
 	};
 
 	// A vertex of the enchanting effects (the preview's dynamic batch): where (world), u, v and a mode (what's drawn:
-	// 0 the soft glow texture's alpha, 1 a soft band across v, 2 a hard band, 3 the game's candle flame atlas, 4 its
+	// 0 the soft glow texture's alpha, 8 a mesh effect's swirls (their brightest channel), 1 a soft band across v, 2 a hard band, 3 the game's candle flame atlas, 4 its
 	// candle glow, 6 a soft round end, 7 an energy stroke's round end, 5 an energy stroke with currents along u, 10 + L a
 	// neon tube: u along it 0..L, v across it -1..1, its round ends past both), and a colour (linear rgb, strength)
 	struct FxVert
@@ -151,7 +151,7 @@ namespace Render3D
 		// brightest of themselves and what's beneath (fxMax), then light added on top (fxAdd: sparks, the wisp, flames)
 		std::vector<FxVert>        fxMax, fxAdd;
 		float                      fxGain[2]{ 0.8f, 1.2f };
-		ID3D11ShaderResourceView*  fxTex[3]{};  // the soft glow, the candle flame atlas, the candle glow (the game's)
+		ID3D11ShaderResourceView*  fxTex[4]{};  // the soft glow, the candle flame atlas, the candle glow, the orb's swirls (the game's)
 		// the preview's look: bloom (the bright parts spilling light, this strong; 0 none), its filmic curve, a vignette
 		// and a little film grain
 		float                      bloom = 0.0f;

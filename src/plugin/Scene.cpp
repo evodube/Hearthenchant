@@ -268,7 +268,7 @@ namespace Scene
 		std::unordered_map<std::string, RE::NiPointer<RE::NiTexture>> g_texCache;
 		std::vector<Render3D::Sprite> g_sprites;
 		std::vector<Render3D::FxVert> g_fxMax, g_fxAdd;
-		ID3D11ShaderResourceView*     g_fxTex[3]{};
+		ID3D11ShaderResourceView*     g_fxTex[4]{};
 		float                         g_fxGain[2]{ 0.8f, 1.2f };
 		float                         g_bloom = 0.0f, g_exposure = 1.1f;
 		bool                          g_previewTone = false;
@@ -2093,11 +2093,12 @@ namespace Scene
 		g_fxGain[0] = a_gainMax;
 		g_fxGain[1] = a_gainAdd;
 	}
-	void SetFxTextures(ID3D11ShaderResourceView* a_glow, ID3D11ShaderResourceView* a_flame, ID3D11ShaderResourceView* a_candle)
+	void SetFxTextures(ID3D11ShaderResourceView* a_glow, ID3D11ShaderResourceView* a_flame, ID3D11ShaderResourceView* a_candle, ID3D11ShaderResourceView* a_swirl)
 	{
 		g_fxTex[0] = a_glow;
 		g_fxTex[1] = a_flame;
 		g_fxTex[2] = a_candle;
+		g_fxTex[3] = a_swirl;
 	}
 	void SetTone(float a_exposure, float a_bloom, bool a_preview)
 	{
@@ -2399,6 +2400,17 @@ namespace Scene
 				std::memcpy(it.tint, lk.tint, sizeof(it.tint));
 				std::memcpy(it.lift, lk.lift, sizeof(it.lift));
 				std::memcpy(it.emissive, lk.emissive, sizeof(it.emissive));
+				if (!lk.shapeGlow.empty()) {
+					std::string nm = a_geo->name.c_str();
+					std::transform(nm.begin(), nm.end(), nm.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+					for (const auto& sg : lk.shapeGlow) {
+						if (nm.find(sg.word) != std::string::npos) {
+							for (int k = 0; k < 3; ++k) {
+								it.emissive[k] += sg.rgb[k];
+							}
+						}
+					}
+				}
 				std::memcpy(it.clips, lk.clips, sizeof(it.clips));
 				std::memcpy(it.flesh, lk.flesh, sizeof(it.flesh));
 				std::memcpy(it.shape, lk.shape, sizeof(it.shape));

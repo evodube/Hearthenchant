@@ -40,6 +40,13 @@ namespace Scene
 		float alpha = 1.0f;     // below 1: see-through (blended)
 		bool  onlyFlat = false; // only its flattest shape: a dish's food without its bowl
 		bool  hideFlat = false; // all but its flattest shape: a pot without the food modelled in it
+		// light of their own on some of its shapes (names holding the word, lower case): the enchanter's candles' wax
+		struct ShapeGlow
+		{
+			std::string word;
+			float       rgb[3]{};
+		};
+		std::vector<ShapeGlow> shapeGlow;
 		float glass[4]{};          // fine glass: rgb its tint, w on (clear, the room reflected in it)
 		float edge[36]{};          // a blade's edge for its heat colours (see Render3D::Item::edge)
 		float faces[64]{};         // a mace's or warhammer's faces for theirs (see Render3D::Item::faces)
@@ -110,7 +117,7 @@ namespace Scene
 	void SetMeshes(std::vector<Render3D::Item>&& a_items);
 	// The enchanting effects this frame (see Render3D::FxVert): the rune's strokes (brightest taken), the light added
 	void SetFx(std::vector<Render3D::FxVert>&& a_max, std::vector<Render3D::FxVert>&& a_add, float a_gainMax, float a_gainAdd);
-	void SetFxTextures(ID3D11ShaderResourceView* a_glow, ID3D11ShaderResourceView* a_flame, ID3D11ShaderResourceView* a_candle);
+	void SetFxTextures(ID3D11ShaderResourceView* a_glow, ID3D11ShaderResourceView* a_flame, ID3D11ShaderResourceView* a_candle, ID3D11ShaderResourceView* a_swirl);
 	// Exposure, and the preview's look (its bloom this strong, its filmic curve, vignette and grain)
 	void SetTone(float a_exposure, float a_bloom, bool a_preview);  // drawn with the props this frame (made in code: a string, a tool)
 	void SetFireColor(float a_r, float a_g, float a_b, float a_reach = 0.0f);  // the fire's light's colour (default an orange fire), how far it reaches (0: by its heat)

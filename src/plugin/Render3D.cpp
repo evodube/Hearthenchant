@@ -884,6 +884,7 @@ R"(
 Texture2D texFxGlow  : register(t6);
 Texture2D texFxFlame : register(t7);
 Texture2D texFxCandle : register(t8);
+Texture2D texFxSwirl : register(t9);
 struct FXIn { float3 p : POSITION; float3 u : TEXCOORD0; float4 c : COLOR0; };
 struct FXOut { float4 svpos : SV_Position; float3 u : TEXCOORD0; float4 c : COLOR0; };
 FXOut VSFx(FXIn i)
@@ -925,6 +926,10 @@ float4 PSFx(FXOut i) : SV_Target
 		float4 t = texFxCandle.Sample(smpClamp, i.u.xy);
 		c *= t.rgb;
 		f = t.a;
+	} else if (m > 7.5 && m < 8.5) {
+		// a mesh effect (the enchanter's orb): its texture's brightest channel, scrolled (the game's effect shader)
+		float4 t = texFxSwirl.Sample(smpWrap, i.u.xy);
+		f = max(t.r, max(t.g, t.b)) * t.a;
 	} else if (m > 5.5 && m < 6.5) {
 		float r = length(i.u.xy * 2.0 - 1.0);
 		f = exp(-r * r * 4.0) * (1.0 - smoothstep(0.7, 1.0, r));
@@ -2555,7 +2560,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 					c->VSSetShader(g_vsFx, nullptr, 0);
 					c->PSSetShader(g_psFx, nullptr, 0);
 					c->OMSetDepthStencilState(g_dsRead, 0);
-					c->PSSetShaderResources(6, 3, g_frame.fxTex);
+					c->PSSetShaderResources(6, 4, g_frame.fxTex);
 					const UINT stride = sizeof(FxVert), off = 0;
 					c->IASetVertexBuffers(0, 1, &g_vbFx, &stride, &off);
 					for (int b = 0; b < 2; ++b) {
@@ -2576,8 +2581,8 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 						c->OMSetBlendState(b == 0 ? g_bsMax : g_bsAdd, nullptr, 0xFFFFFFFF);
 						c->Draw(n, 0);
 					}
-					ID3D11ShaderResourceView* noFx[3]{};
-					c->PSSetShaderResources(6, 3, noFx);
+					ID3D11ShaderResourceView* noFx[4]{};
+					c->PSSetShaderResources(6, 4, noFx);
 					c->IASetInputLayout(nullptr);
 				}
 			}

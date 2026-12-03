@@ -218,9 +218,11 @@ namespace hn
 		flare[a_i] = 1;
 		flare[(a_i + 1) % 3] = 0.6;
 		if (clicks > opt) {
-			soul -= 0.02 / kGems[gem].cap;
-			spilled += 0.02;
-			poured += 0.02;
+			// each turn past the fewest it needed spills 1% of the soul
+			const double k = 0.01 * kGems[gem].cap;
+			soul -= 0.01;
+			spilled += k;
+			poured += k;
 			Emit(Event::Kind::GemExtra);
 		}
 		Emit(Event::Kind::GemTurned, a_i, PointingTrue());

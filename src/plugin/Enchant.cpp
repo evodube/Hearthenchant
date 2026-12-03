@@ -227,10 +227,10 @@ namespace Enchant
 		const char*      kEnchanterModel = "furniture\\workbenches\\enchantingworkbench01.nif";
 		const char*      kGemModels[5] = { "clutter\\soulgem\\soulgempetty01.nif", "clutter\\soulgem\\soulgemlesser01.nif", "clutter\\soulgem\\soulgemcommon01.nif",
 				 "clutter\\soulgem\\soulgemgreater01.nif", "clutter\\soulgem\\soulgemgrand01.nif" };
-		// the enchanter's candles' flames (where its candles' wicks are, as the preview reads them from its mesh)
-		// (five a side: the lowest point the mesh gives on each side has no candle under it)
-		const double kFlames[10][3] = { { -30.7, 31.9, 97.8 }, { -57.8, 11.9, 90.0 }, { 30.7, 31.9, 97.8 }, { 57.8, 11.9, 90.0 }, { -22.1, 38.3, 99.7 }, { -50.4, 18.5, 92.6 },
-			{ 22.1, 38.3, 99.7 }, { 50.4, 18.5, 92.6 }, { -41.2, 25.0, 95.0 }, { 41.2, 25.0, 95.0 } };
+		// the enchanter's candles' flames: where the game puts them, its mesh's AddOnNodes (the candle flame), five a side
+		const double kFlames[10][3] = { { -57.54, 10.58, 90.18 }, { -49.11, 16.71, 92.16 }, { -40.0, 23.32, 94.05 }, { -30.98, 29.88, 98.04 }, { -22.49, 36.04, 99.85 },
+			{ 22.49, 36.04, 99.85 }, { 30.98, 29.88, 98.04 }, { 40.0, 23.32, 94.05 }, { 49.11, 16.71, 92.16 }, { 57.54, 10.58, 90.18 } };
+#include "EnchanterFx.inc"
 
 		struct Lay
 		{
@@ -1263,7 +1263,19 @@ namespace Enchant
 			g_fxb[1].clear();
 			g_fxCur = 0;
 			for (int i = 0; i < 10; ++i) {
-				Candle({ kFlames[i][0], kFlames[i][1], kFlames[i][2] - 1.1 }, i);  // (a little lower: down onto the wick)
+				Candle({ kFlames[i][0], kFlames[i][1], kFlames[i][2] - 0.5 }, i);  // (a touch under the node: down onto the wick)
+			}
+			// the enchanter's orb: its green swirl as the game's effect shader plays it (scrolling), and the soft glow over it
+			{
+				const C3     oc{ kOrbColor[0], kOrbColor[1], kOrbColor[2] };
+				const double su = g_clock * 0.05, sv = g_clock * 0.11;
+				for (int k = 0; k < kOrbVerts; ++k) {
+					const float* v = kOrbTris + k * 6;
+					// (a hair toward the eye: inside its glass, it'd be hidden by it)
+					Vtx(Toward({ v[0], v[1], v[2] }, 0.35), v[3] + su, v[4] + sv, 8, oc, 0.9 * kOrbColor[3] * v[5]);
+				}
+				const double pulse = 0.9 + 0.1 * std::sin(g_clock * 1.3);
+				Sprite({ kGlowMid[0], kGlowMid[1], kGlowMid[2] }, kGlowHalf, { kGlowColor[0], kGlowColor[1], kGlowColor[2] }, kGlowColor[3] * 1.75 * 0.35 * pulse);
 			}
 			DrawDust();
 			if (!g_run || g_phase != Phase::Working) {
@@ -1654,7 +1666,23 @@ namespace Enchant
 			Scene::SetShadowBox({ 0, -10, 64 }, 110.0f, 90.0f);
 			Scene::SetTone(1.35f, 0.27f * Config::Get().glow, true);
 			Scene::SetFxTextures(Scene::Texture("textures\\effects\\glowsoft01.dds"), Scene::Texture("textures\\effects\\candleflame01.dds"),
-				Scene::Texture("textures\\effects\\candleglow01.dds"));
+				Scene::Texture("textures\\effects\\candleglow01.dds"), Scene::Texture("textures\\clutter\\darkswirls.dds"));
+			// the candles' wax lit by their flames, as the game's glow maps light it (flickering with them)
+			if (P.bench >= 0) {
+				static const char* const kWax[3] = { "table01:16", "table01:18", "table01:19" };
+				static const float       kWaxCol[3][3] = { { 0.431f, 0.345f, 0.2f }, { 0.412f, 0.329f, 0.192f }, { 0.451f, 0.361f, 0.208f } };
+				static const float       kWaxMul[3] = { 4.0f, 2.0f, 1.7f };
+				auto&                    bl = Scene::LookOf(P.bench);
+				bl.shapeGlow.clear();
+				for (int i = 0; i < 3; ++i) {
+					Scene::Look::ShapeGlow sg;
+					sg.word = kWax[i];
+					for (int k = 0; k < 3; ++k) {
+						sg.rgb[k] = static_cast<float>(kWaxCol[i][k] * kWaxMul[i] * 0.12 * Flick(i * 3));
+					}
+					bl.shapeGlow.push_back(sg);
+				}
+			}
 
 			// the camera: over the rune while working, back to see the whole enchanter otherwise
 			Vec3   tgt;
@@ -2567,6 +2595,9 @@ namespace Enchant
 				spdlog::info("[{:.1f} s, phase {}] item fit {}, scale {:.2f}, rune at z {:.1f} (R {:.1f}); camera ({:.0f}, {:.0f}, {:.0f}) at ({:.0f}, {:.0f}, {:.0f})", g_clock,
 					static_cast<int>(g_phase), P.itemFit, P.itemScale, g_lay.zr, g_lay.R, g_cam.eye.x, g_cam.eye.y, g_cam.eye.z, g_cam.target.x, g_cam.target.y, g_cam.target.z);
 				spdlog::info("  item:  {}", Scene::Describe(P.item));
+				if (P.item >= 0) {
+					spdlog::info("         {}", Scene::WhyNotDrawn(P.item));
+				}
 				spdlog::info("  bench: {}", Scene::Describe(P.bench));
 				spdlog::info("  gem:   {}", Scene::Describe(P.gems[0]));
 			}
