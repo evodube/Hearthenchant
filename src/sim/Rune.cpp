@@ -204,6 +204,22 @@ namespace hn
 		}
 	}
 
+	void Run::EasyGems()
+	{
+		if (phase != Phase::Wake || clicks > 0) {
+			return;
+		}
+		easyGems = true;
+		opt = 0;
+		for (int i = 0; i < 3; ++i) {
+			if (turns[i] % 3 != 0) {
+				turns[i] = 2;  // a single turn sets it true
+				disp[i] = turns[i] * kTurn;
+				++opt;
+			}
+		}
+	}
+
 	bool Run::Solved() const { return turns[0] % 3 == 0 && turns[1] % 3 == 0 && turns[2] % 3 == 0; }
 	int  Run::PointingTrue() const { return (turns[0] % 3 == 0) + (turns[1] % 3 == 0) + (turns[2] % 3 == 0); }
 
@@ -213,10 +229,12 @@ namespace hn
 			return;
 		}
 		++turns[a_i];
-		++turns[(a_i + 1) % 3];
 		++clicks;
 		flare[a_i] = 1;
-		flare[(a_i + 1) % 3] = 0.6;
+		if (!easyGems) {
+			++turns[(a_i + 1) % 3];
+			flare[(a_i + 1) % 3] = 0.6;
+		}
 		if (clicks > opt) {
 			// each turn past the fewest it needed spills 1% of the soul
 			const double k = 0.01 * kGems[gem].cap;

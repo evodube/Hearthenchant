@@ -39,6 +39,7 @@ namespace Config
 		bool enabled = true;     // off: the enchanter is the game's own, as if we weren't here
 		bool ask = true;         // ask Quick or By Hand after each enchantment (off: always by hand)
 		bool gemPuzzle = true;   // wake the soul with the three gems first (off: straight to the rune)
+		bool easyGems = false;   // the easy gem puzzle: each gem turns on its own, and one turn sets it true
 
 		// what it earns: the enchantment's strength at each quality, on top of the game's own (percent)
 		float flawed = -10.0f;

@@ -72,6 +72,7 @@ namespace Config
 		put("General", "Enabled", b(v.enabled));
 		put("General", "Ask", b(v.ask));
 		put("General", "GemPuzzle", b(v.gemPuzzle));
+		put("General", "EasyGems", b(v.easyGems));
 		put("Rewards", "Flawed", f(v.flawed));
 		put("Rewards", "Fine", f(v.fine));
 		put("Rewards", "Superb", f(v.superb));
@@ -106,6 +107,7 @@ namespace Config
 		v.enabled = Bool("General", "Enabled", v.enabled);
 		v.ask = Bool("General", "Ask", v.ask);
 		v.gemPuzzle = Bool("General", "GemPuzzle", v.gemPuzzle);
+		v.easyGems = Bool("General", "EasyGems", v.easyGems);
 		v.flawed = std::clamp(Float("Rewards", "Flawed", v.flawed), -50.0f, 0.0f);
 		v.fine = std::clamp(Float("Rewards", "Fine", v.fine), 0.0f, 100.0f);
 		v.superb = std::clamp(Float("Rewards", "Superb", v.superb), 0.0f, 100.0f);

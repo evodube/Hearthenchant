@@ -980,6 +980,9 @@ namespace Enchant
 		{
 			const auto& cfg = Config::Get();
 			g_run = std::make_unique<hn::Run>(*g_glyph, g_job.skill, g_job.gem, cfg.gemPuzzle, cfg.lineWidth, static_cast<std::uint32_t>(std::random_device{}()));
+			if (cfg.gemPuzzle && cfg.easyGems) {
+				g_run->EasyGems();
+			}
 			g_phase = Phase::Working;
 			g_phaseAt = g_clock;
 			g_zShown = 0;
@@ -2257,6 +2260,10 @@ namespace Enchant
 				return g_msg;
 			}
 			if (run.phase == hn::Phase::Wake) {
+				if (run.easyGems) {
+					return pad ? Tr("Turn a <b>soul gem</b> with LB, Y and RB (or point and pull RT): point all three at the rune.")
+					           : Tr("Click a <b>soul gem</b> to turn it: point all three at the rune.");
+				}
 				return pad ? Tr("Turn a <b>soul gem</b> with LB, Y and RB (or point and pull RT). Each turn moves its neighbour too: point all three at the rune.")
 				           : Tr("Click a <b>soul gem</b> to turn it. Each turn moves its neighbour too: point all three at the rune.");
 			}

@@ -54,6 +54,10 @@ namespace Menu
 			Hint("After each enchantment: Quick (the game's own) or Enchant by Hand. Off: always by hand.");
 			Changed(UI::Checkbox(L("Wake the soul with the three gems").c_str(), &v.gemPuzzle));
 			Hint("Off: straight to the rune.");
+			if (v.gemPuzzle) {
+				Changed(UI::Checkbox(L("Easy gems").c_str(), &v.easyGems));
+				Hint("Each gem turns on its own, and one turn sets it right.");
+			}
 			UI::SeparatorText(L("What it earns").c_str());
 			Changed(UI::SliderFloat(L("Flawed").c_str(), &v.flawed, -50.0f, 0.0f, "%.0f%%"));
 			Changed(UI::SliderFloat(L("Fine").c_str(), &v.fine, 0.0f, 50.0f, "%.0f%%"));

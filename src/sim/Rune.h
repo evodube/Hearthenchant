@@ -148,6 +148,8 @@ namespace hn
 		// left button, the controller's right trigger, Space)
 		void Step(double a_dt, P2 a_cursor, bool a_onTable, bool a_down);
 		void TurnGem(int a_i);  // clicked (Wake)
+		void EasyGems();        // the easy puzzle: each gem turns on its own, one turn from true (call before any turn)
+		bool easyGems = false;
 		std::vector<Event> TakeEvents();
 
 		Phase        phase = Phase::Wake;
