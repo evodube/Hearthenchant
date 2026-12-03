@@ -101,6 +101,8 @@ namespace Scene
 	void Unhide(Id a_id);
 	Look& LookOf(Id a_id);
 	bool  Bounds(Id a_id, hb::Vec3& a_min, hb::Vec3& a_max);
+	// its box once turned by a_rot, from its vertices (not its box's corners turned, which stand far wider and taller)
+	bool  TurnedBounds(Id a_id, const hb::Quat& a_rot, hb::Vec3& a_min, hb::Vec3& a_max);
 	bool  FlatBounds(Id a_id, hb::Vec3& a_min, hb::Vec3& a_max);  // its flattest shape's (the food in a dish), or the whole's  // in its own space, once the graphics card has said
 	ID3D11ShaderResourceView* Skin(Id a_id);                  // its own colour texture
 	ID3D11ShaderResourceView* Texture(const char* a_path);    // a texture by path (textures\...)

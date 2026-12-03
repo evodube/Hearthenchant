@@ -23,6 +23,7 @@ namespace Scene
 			bool                          measured = false, asked = false;
 			int                           tries = 0;  // frames spent waiting for its measurement
 			hb::Vec3                      bmin, bmax;
+			std::vector<hb::Vec3>         pts;  // its vertices in its own space (some of them), as measured
 			int                           flatIndex = -1;  // its flattest shape, when it has more than one
 			hb::Vec3                      fmin, fmax;
 			ID3D11ShaderResourceView*     skin = nullptr;
@@ -830,6 +831,7 @@ namespace Scene
 			int      shapes = 0, noData = 0, index = -1;
 			std::string kinds;
 			std::vector<ShapeBox> boxes;
+			std::vector<hb::Vec3> pts;
 			RE::BSVisit::TraverseScenegraphGeometries(a_p.node.get(), [&](RE::BSGeometry* a_geo) {
 				++index;
 				auto* tri = a_geo ? a_geo->AsTriShape() : nullptr;
@@ -862,6 +864,27 @@ namespace Scene
 				float rot[9], pos[3], sc;
 				Relative(a_p.node->world, a_geo->world, rot, pos, sc);
 				ShapeBox sb{ index, a_geo->name.c_str() ? a_geo->name.c_str() : "", { 1e9, 1e9, 1e9 }, { -1e9, -1e9, -1e9 } };
+				std::vector<float> raw;
+				if (Render3D::MeasurePoints(id, raw)) {
+					// from its own vertices: its corners turned into the prop's space stand wider than it (a cuirass modelled
+					// tilted measured three times its height, and was set that far over the table)
+					hb::Vec3 plo{ 1e9, 1e9, 1e9 }, phi{ -1e9, -1e9, -1e9 };
+					for (std::size_t k = 0; k + 2 < raw.size(); k += 3) {
+						double w[3];
+						for (int i = 0; i < 3; ++i) {
+							w[i] = (rot[i * 3] * raw[k] + rot[i * 3 + 1] * raw[k + 1] + rot[i * 3 + 2] * raw[k + 2]) * sc + pos[i];
+						}
+						pts.push_back({ w[0], w[1], w[2] });
+						plo = { (std::min)(plo.x, w[0]), (std::min)(plo.y, w[1]), (std::min)(plo.z, w[2]) };
+						phi = { (std::max)(phi.x, w[0]), (std::max)(phi.y, w[1]), (std::max)(phi.z, w[2]) };
+					}
+					lo = { (std::min)(lo.x, plo.x), (std::min)(lo.y, plo.y), (std::min)(lo.z, plo.z) };
+					hi = { (std::max)(hi.x, phi.x), (std::max)(hi.y, phi.y), (std::max)(hi.z, phi.z) };
+					sb.lo = plo, sb.hi = phi;
+					boxes.push_back(sb);
+					any = true;
+					return RE::BSVisit::BSVisitControl::kContinue;
+				}
 				std::transform(sb.name.begin(), sb.name.end(), sb.name.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 				for (int c = 0; c < 8; ++c) {
 					const float v[3] = { (c & 1) ? mx[0] : mn[0], (c & 2) ? mx[1] : mn[1], (c & 4) ? mx[2] : mn[2] };
@@ -887,6 +910,7 @@ namespace Scene
 				a_p.measured = true;
 				a_p.bmin = lo;
 				a_p.bmax = hi;
+				a_p.pts = std::move(pts);
 				a_p.shapeBoxes = boxes;
 				// the flattest of its shapes (its height over its width): in a dish, the food lying in the bowl
 				a_p.flatIndex = -1;
@@ -1506,6 +1530,25 @@ namespace Scene
 			p.tries = 0;
 			spdlog::info("{}: {} part(s) the game had hidden shown", p.model, n);
 		}
+	}
+
+	bool TurnedBounds(Id a_id, const hb::Quat& a_rot, hb::Vec3& a_min, hb::Vec3& a_max)
+	{
+		if (!Valid(a_id)) {
+			return false;
+		}
+		auto& p = g_props[a_id];
+		TryBounds(p);
+		if (!p.measured || p.pts.empty()) {
+			return false;
+		}
+		a_min = { 1e9, 1e9, 1e9 }, a_max = { -1e9, -1e9, -1e9 };
+		for (const auto& v : p.pts) {
+			const hb::Vec3 w = a_rot.Rotate(v);
+			a_min = { (std::min)(a_min.x, w.x), (std::min)(a_min.y, w.y), (std::min)(a_min.z, w.z) };
+			a_max = { (std::max)(a_max.x, w.x), (std::max)(a_max.y, w.y), (std::max)(a_max.z, w.z) };
+		}
+		return true;
 	}
 
 	std::string Describe(Id a_id)

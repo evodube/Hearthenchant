@@ -166,6 +166,7 @@ namespace Render3D
 	// don't say which way they're long, and the board needs to lay them along it. Ask on the main thread, collect later.
 	void RequestMeasure(std::uint64_t a_id, ID3D11Buffer* a_vb, std::uint64_t a_desc, std::uint32_t a_vertexCount);
 	bool MeasureResult(std::uint64_t a_id, float (&a_min)[3], float (&a_max)[3]);  // true once it's in
+	bool MeasurePoints(std::uint64_t a_id, std::vector<float>& a_out);              // its vertices (x, y, z), once it's in
 	// the colour a texture mostly is (its colourful texels counted most): asked for, then in a frame or two; alpha 1
 	// when it had colour to go by
 	void RequestAverage(ID3D11ShaderResourceView* a_tex);

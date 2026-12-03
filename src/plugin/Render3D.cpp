@@ -1178,6 +1178,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		struct Measured
 		{
 			std::array<float, 6> box;
+			std::vector<float>   pts;  // its vertices (every few, for a big one): a box turned any way is measured from these
 			ID3D11Buffer*        vb = nullptr;
 		};
 		std::unordered_map<std::uint64_t, Measured> g_measured;
@@ -1604,6 +1605,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		void Measure(ID3D11DeviceContext* c, const MeasureJob& a_job)
 		{
 			std::array<float, 6> out{ 1e9f, 1e9f, 1e9f, -1e9f, -1e9f, -1e9f };
+			std::vector<float>   pts;
 			D3D11_BUFFER_DESC    bd{};
 			a_job.vb->GetDesc(&bd);
 			D3D11_BUFFER_DESC sd{};
@@ -1620,6 +1622,8 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 					const bool  full = FullPrecision(a_job.desc);
 					const UINT  off = AttrOffset(a_job.desc, 0);
 					const UINT  n = (std::min)(a_job.count, bd.ByteWidth / stride);
+					const UINT  every = (std::max)(1u, n / 8000u);
+					pts.reserve(static_cast<std::size_t>(n / every + 1) * 3);
 					for (UINT k = 0; k < n; ++k) {
 						const auto* v = p + static_cast<std::size_t>(k) * stride + off;
 						float       xyz[3];
@@ -1635,6 +1639,9 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 						for (int i = 0; i < 3; ++i) {
 							out[i] = (std::min)(out[i], xyz[i]);
 							out[3 + i] = (std::max)(out[3 + i], xyz[i]);
+						}
+						if (k % every == 0) {
+							pts.insert(pts.end(), xyz, xyz + 3);
 						}
 					}
 					c->Unmap(staging, 0);
@@ -1653,6 +1660,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 				a_job.vb->Release();  // already held
 			}
 			e.box = out;
+			e.pts = std::move(pts);
 			e.vb = a_job.vb;  // the job's reference, kept
 		}
 
@@ -2076,6 +2084,17 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		init.pSysMem = a_indices.data();
 		ID3D11Buffer* out = nullptr;
 		return SUCCEEDED(g_dev->CreateBuffer(&bd, &init, &out)) ? out : nullptr;
+	}
+
+	bool MeasurePoints(std::uint64_t a_id, std::vector<float>& a_out)
+	{
+		std::lock_guard lk(g_measureMtx);
+		const auto      it = g_measured.find(a_id);
+		if (it == g_measured.end()) {
+			return false;
+		}
+		a_out = it->second.pts;
+		return !a_out.empty();
 	}
 
 	bool MeasureResult(std::uint64_t a_id, float (&a_min)[3], float (&a_max)[3])

@@ -837,6 +837,9 @@ namespace Enchant
 					q0 = Quat::FromAxisAngle({ 1, 0, 0 }, kPi) * q0;  // (a shield's ground model lies face down: turned face up)
 				}
 				auto box = [&](const Quat& q, Vec3& bl, Vec3& bh) {
+					if (Scene::TurnedBounds(P.item, q, bl, bh)) {
+						return;  // from its vertices: it lies on the table, not a box's corner below it
+					}
 					bl = { 1e9, 1e9, 1e9 }, bh = { -1e9, -1e9, -1e9 };
 					for (int c = 0; c < 8; ++c) {
 						const Vec3 w = q.Rotate({ (c & 1) ? hi.x : lo.x, (c & 2) ? hi.y : lo.y, (c & 4) ? hi.z : lo.z });
