@@ -822,7 +822,7 @@ namespace Enchant
 				const Quat q = Quat::FromAxisAngle({ 0, 0, 1 }, P.itemRot) * q0;
 				box(q, bl, bh);
 				P.itemScale = std::min(1.0, 110.0 / std::max({ bh.x - bl.x, bh.y - bl.y, 1.0 }));
-				thick = std::min((bh.z - bl.z) * P.itemScale, 6.0);  // (the rune lies just over it, close to the table)
+				thick = (bh.z - bl.z) * P.itemScale;  // its measured height: the rune lies just over its top
 				if (Rr <= 0) {
 					Rr = Clamp(0.35 * std::max(bh.x - bl.x, bh.y - bl.y) * P.itemScale, 10, 24);
 				}
@@ -836,7 +836,7 @@ namespace Enchant
 				Rr = 16;
 			}
 			g_lay.R = Rr;
-			g_lay.zr = kTableZ + thick + 0.6;
+			g_lay.zr = kTableZ + thick + 1.2;  // (just clear of the item's highest point, so the rune never cuts into it)
 			g_lay.GR = std::max(Rr * 1.55, 36.0);
 			g_lay.gemZ = kTableZ + 7;  // just over the table, close to the bench
 			for (int i = 0; i < 3; ++i) {
