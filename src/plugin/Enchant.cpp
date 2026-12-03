@@ -1241,6 +1241,12 @@ namespace Enchant
 			g_zShown = g_zShown != 0 ? g_zShown + (lifted - g_zShown) * 0.2 : lifted;
 			return g_zShown;
 		}
+		// a beam's strength along it: easing in from the gem's tip, out well before the rune's heart
+		double BeamFade(double t)
+		{
+			const double in = Clamp(t / 0.12), out = Clamp((1 - t) / 0.3);
+			return in * in * (3 - 2 * in) * out * out * (3 - 2 * out);
+		}
 		bool GemOk(int i) { return g_run->turns[i] % 3 == 0 && std::abs(g_run->disp[i] - g_run->turns[i] * kTurn) < 0.3; }
 
 		void BuildFx()
@@ -1291,9 +1297,14 @@ namespace Enchant
 								const double t = static_cast<double>(j) / n, phs = t * 9 - clock * 5 + k * 2.09, env = std::sin(t * kPi) * amp;
 								Pp.push_back(tip + d * t + side * (std::cos(phs) * env) + upv * (std::sin(phs) * env));
 							}
-							Ribbon(Pp, 0.6, G, a * 0.6, 5, 0.12);
+							// (faded in at the tip and out at the rune's heart: cut off there, its end was a hard edge)
+							Ribbon(Pp, [](int) { return 0.6; }, G, [&](int j) { return a * 0.6 * BeamFade(static_cast<double>(j) / n); }, 5, 0.12);
 						}
-						Ribbon({ tip, c }, 2.4, G, a * 0.16, 1);
+						std::vector<Vec3> Pc;
+						for (int j = 0; j <= 12; ++j) {
+							Pc.push_back(tip + d * (j / 12.0));
+						}
+						Ribbon(Pc, [](int) { return 2.4; }, G, [&](int j) { return a * 0.16 * BeamFade(j / 12.0); }, 1);
 					}
 				}
 				if (solved && ph == hn::Phase::Wake) {
