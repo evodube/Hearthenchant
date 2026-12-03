@@ -1,0 +1,20 @@
+
+  CommonLibSSE.vcxproj -> D:\a\Hearthenchant\Hearthenchant\build\extern\CommonLibSSE-NG\Release\CommonLibSSE.lib
+  cmake_pch.cxx
+  __HearthenchantPlugin.cpp
+  Audio.cpp
+  Config.cpp
+  Enchant.cpp
+  GameSound.cpp
+  Lang.cpp
+  Menu.cpp
+  Overlay.cpp
+  Render3D.cpp
+  Scene.cpp
+  SteamOverlay.cpp
+  Ui.cpp
+  main.cpp
+  Generating Code...
+  Rune.cpp
+     Creating library D:/a/Hearthenchant/Hearthenchant/build/Release/Hearthenchant.lib and object D:/a/Hearthenchant/Hearthenchant/build/Release/Hearthenchant.exp
+  Hearthenchant.vcxproj -> D:\a\Hearthenchant\Hearthenchant\build\Release\Hearthenchant.dll

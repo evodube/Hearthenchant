@@ -1,0 +1,40 @@
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+D:\a\Hearthenchant\Hearthenchant\shader.hlsl(279,14-31): warning X3556: integer modulus may be much slower, try using uints if possible.
+D:\a\Hearthenchant\Hearthenchant\shader.hlsl(279,39-51): warning X3556: integer modulus may be much slower, try using uints if possible.
+
+D:\a\Hearthenchant\Hearthenchant\shader.hlsl(279,14-31): warning X3556: integer modulus may be much slower, try using uints if possible.
+D:\a\Hearthenchant\Hearthenchant\shader.hlsl(279,39-51): warning X3556: integer modulus may be much slower, try using uints if possible.
+D:\a\Hearthenchant\Hearthenchant\shader.hlsl(365,2): warning X4000: use of potentially uninitialized variable (Shade)
+
+compilation object save succeeded; see \\.\NUL
+D:\a\Hearthenchant\Hearthenchant\shader.hlsl(279,14-31): warning X3556: integer modulus may be much slower, try using uints if possible.
+D:\a\Hearthenchant\Hearthenchant\shader.hlsl(279,39-51): warning X3556: integer modulus may be much slower, try using uints if possible.
+D:\a\Hearthenchant\Hearthenchant\shader.hlsl(605,3): warning X4000: use of potentially uninitialized variable (CapPoint)
+
+compilation object save succeeded; see \\.\NUL
+D:\a\Hearthenchant\Hearthenchant\shader.hlsl(605,3): warning X4000: use of potentially uninitialized variable (CapPoint)
+
+compilation object save succeeded; see \\.\NUL
+D:\a\Hearthenchant\Hearthenchant\shader.hlsl(605,3): warning X4000: use of potentially uninitialized variable (CapPoint)
+
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+compilation object save succeeded; see \\.\NUL
+D:\a\Hearthenchant\Hearthenchant\shader.hlsl(966,6-22): warning X3571: pow(f, e) will not work for negative f, use abs(f) or conditionally handle negative values if you expect them
+
+compilation object save succeeded; see \\.\NUL
