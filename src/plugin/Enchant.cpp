@@ -270,6 +270,7 @@ namespace Enchant
 			std::string          name, model;
 			bool                 weapon = true;
 			int                  jewel = 0;  // 1 a ring, 2 an amulet
+			bool                 shield = false;
 			int                  gem = 3, skill = 2;
 			const EnchDef*       def = &kWeapon[0];
 			double               base = 0.0;  // its first effect's strength (magnitude, or duration if it has none)
@@ -538,6 +539,7 @@ namespace Enchant
 				found.model = m ? m : "";
 				using Slot = RE::BGSBipedObjectForm::BipedObjectSlot;
 				found.jewel = a->HasPartOf(Slot::kRing) ? 1 : a->HasPartOf(Slot::kAmulet) ? 2 : 0;
+				found.shield = a->HasPartOf(Slot::kShield);
 			}
 			spdlog::info("  {:08X} {}: model '{}'{}", found.obj->GetFormID(), found.weapon ? "weapon" : "armour", found.model,
 				found.jewel == 1 ? " (a ring)" : found.jewel == 2 ? " (an amulet)" : "");
@@ -624,6 +626,9 @@ namespace Enchant
 					g_atBench = true;
 					MuteCreate(true);
 					spdlog::info("At the enchanter: {} items and {} kinds of soul gem watched", g_snap.size(), g_gemSnap.size());
+					for (const auto& [obj, cs] : g_gemSnap) {
+						spdlog::info("  {} x{}, soul level {} (0 empty, 1 petty .. 5 grand)", obj && obj->GetName() ? obj->GetName() : "?", cs.first, cs.second);
+					}
 				}
 			} else {
 				const double now = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -808,6 +813,9 @@ namespace Enchant
 					q0 = Quat::FromAxisAngle({ 0, 1, 0 }, kPi / 2);
 				} else if (ey < ex && ey < ez) {
 					q0 = Quat::FromAxisAngle({ 1, 0, 0 }, kPi / 2);
+				}
+				if (g_job.shield) {
+					q0 = Quat::FromAxisAngle({ 1, 0, 0 }, kPi) * q0;  // (a shield's ground model lies face down: turned face up)
 				}
 				auto box = [&](const Quat& q, Vec3& bl, Vec3& bh) {
 					bl = { 1e9, 1e9, 1e9 }, bh = { -1e9, -1e9, -1e9 };
