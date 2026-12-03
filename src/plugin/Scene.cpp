@@ -1478,6 +1478,52 @@ namespace Scene
 		}
 	}
 
+	std::string Describe(Id a_id)
+	{
+		if (!Valid(a_id)) {
+			return fmt::format("prop {}: none", a_id);
+		}
+		auto& p = g_props[a_id];
+		int   shapes = 0, tris = 0, shown = 0, leftOut = 0, lit = 0, effect = 0, bufs = 0;
+		std::string names;
+		if (p.node) {
+			RE::BSVisit::TraverseScenegraphGeometries(p.node.get(), [&](RE::BSGeometry* a_geo) {
+				++shapes;
+				auto* tri = a_geo ? a_geo->AsTriShape() : nullptr;
+				if (!tri) {
+					return RE::BSVisit::BSVisitControl::kContinue;
+				}
+				++tris;
+				if (Visible(a_geo, p.node.get())) {
+					++shown;
+				}
+				if (LeftOut(p, a_geo)) {
+					++leftOut;
+				}
+				auto* prop = a_geo->GetGeometryRuntimeData().shaderProperty.get();
+				if (prop && netimmerse_cast<RE::BSLightingShaderProperty*>(prop)) {
+					++lit;
+				} else if (prop && netimmerse_cast<RE::BSEffectShaderProperty*>(prop)) {
+					++effect;
+				}
+				Buffers b;
+				if (BuffersOf(a_geo, b)) {
+					++bufs;
+				}
+				if (names.size() < 200) {
+					names += std::string(names.empty() ? "" : ", ") + a_geo->name.c_str();
+				}
+				return RE::BSVisit::BSVisitControl::kContinue;
+			});
+		}
+		const auto& w = p.node ? p.node->world : RE::NiTransform();
+		const auto& l = p.node ? p.node->local : RE::NiTransform();
+		return fmt::format("prop {} {}: placed {} hidden {} measured {} (tries {}) box ({:.1f}, {:.1f}, {:.1f})..({:.1f}, {:.1f}, {:.1f}); local ({:.1f}, {:.1f}, {:.1f}) x{:.2f}, "
+		                   "world ({:.1f}, {:.1f}, {:.1f}) x{:.2f}; {} shapes, {} tri shapes, {} not hidden, {} left out, {} lit, {} effect, {} with buffers, {} drawn last frame [{}]",
+			a_id, p.model, p.placed, p.hidden, p.measured, p.tries, p.bmin.x, p.bmin.y, p.bmin.z, p.bmax.x, p.bmax.y, p.bmax.z, l.translate.x, l.translate.y, l.translate.z,
+			l.scale, w.translate.x, w.translate.y, w.translate.z, w.scale, shapes, tris, shown, leftOut, lit, effect, bufs, p.drawn, names);
+	}
+
 	void Hide(Id a_id, bool a_hidden)
 	{
 		if (Valid(a_id)) {

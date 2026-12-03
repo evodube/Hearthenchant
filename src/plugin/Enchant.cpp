@@ -538,6 +538,8 @@ namespace Enchant
 				using Slot = RE::BGSBipedObjectForm::BipedObjectSlot;
 				found.jewel = a->HasPartOf(Slot::kRing) ? 1 : a->HasPartOf(Slot::kAmulet) ? 2 : 0;
 			}
+			spdlog::info("  {:08X} {}: model '{}'{}", found.obj->GetFormID(), found.weapon ? "weapon" : "armour", found.model,
+				found.jewel == 1 ? " (a ring)" : found.jewel == 2 ? " (an amulet)" : "");
 			found.skill = SkillTier();
 			found.gem = gem >= 0 ? gem : 3;
 			RE::Effect* first = !found.ench->effects.empty() ? found.ench->effects[0] : nullptr;
@@ -893,6 +895,8 @@ namespace Enchant
 					Scene::Hide(P.gems[i], true);
 				}
 			}
+			spdlog::info("Scene: enchanter {} ({}), item {} ({}), gems {} {} {} ({})", P.bench, kEnchanterModel, P.item, g_job.model.empty() ? "no model" : g_job.model, P.gems[0],
+				P.gems[1], P.gems[2], kGemModels[g_job.gem]);
 		}
 
 		// ---------------------------------------------------------------- opening, closing
@@ -2549,6 +2553,23 @@ namespace Enchant
 			RE::SendHUDMessage::ShowHUDMessage("Hearthenchant couldn't draw the enchanter here, so the game's own enchantment was kept. See Hearthenchant.log.");
 			CloseWork();
 			return;
+		}
+		// the log: how the props stand, each second for the first few, and once a phase changes
+		{
+			static double s_next = 0.0;
+			static Phase  s_was = Phase::Idle;
+			if (g_clock < 0.05) {
+				s_next = 0.0;
+			}
+			if ((g_clock >= s_next && g_clock < 8.0) || g_phase != s_was) {
+				s_next = std::floor(g_clock) + 1.0;
+				s_was = g_phase;
+				spdlog::info("[{:.1f} s, phase {}] item fit {}, scale {:.2f}, rune at z {:.1f} (R {:.1f}); camera ({:.0f}, {:.0f}, {:.0f}) at ({:.0f}, {:.0f}, {:.0f})", g_clock,
+					static_cast<int>(g_phase), P.itemFit, P.itemScale, g_lay.zr, g_lay.R, g_cam.eye.x, g_cam.eye.y, g_cam.eye.z, g_cam.target.x, g_cam.target.y, g_cam.target.z);
+				spdlog::info("  item:  {}", Scene::Describe(P.item));
+				spdlog::info("  bench: {}", Scene::Describe(P.bench));
+				spdlog::info("  gem:   {}", Scene::Describe(P.gems[0]));
+			}
 		}
 		// the sounds set for later (a bell's second note)
 		for (auto it = g_later.begin(); it != g_later.end();) {

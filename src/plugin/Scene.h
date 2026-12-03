@@ -87,6 +87,8 @@ namespace Scene
 	void  Stretch(Id a_id, float a_x, float a_y, float a_z);       // along its own axes
 	void  StretchWorld(Id a_id, float a_x, float a_y, float a_z);  // along the lab's axes, about its origin (fitting a mesh to a space)
 	void  Hide(Id a_id, bool a_hidden);
+	// For the log: what a prop is and how it stands (placed, hidden, measured, its shapes, how many were drawn)
+	std::string Describe(Id a_id);
 	Look& LookOf(Id a_id);
 	bool  Bounds(Id a_id, hb::Vec3& a_min, hb::Vec3& a_max);
 	bool  FlatBounds(Id a_id, hb::Vec3& a_min, hb::Vec3& a_max);  // its flattest shape's (the food in a dish), or the whole's  // in its own space, once the graphics card has said
