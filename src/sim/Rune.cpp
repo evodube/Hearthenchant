@@ -259,7 +259,7 @@ namespace hn
 			b += r;
 		}
 		s.binding = b / kLayers;
-		s.drawn = opt > 0 ? Clamp(static_cast<double>(opt) / std::max(opt, clicks)) : 1.0;
+		s.drawn = Clamp(1.0 - 0.01 * std::max(0, clicks - opt));  // 1% off for each turn past the fewest it needed (10 turns, 10%)
 		return s;
 	}
 
