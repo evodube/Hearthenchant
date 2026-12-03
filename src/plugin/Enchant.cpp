@@ -882,6 +882,7 @@ namespace Enchant
 				P.item = Scene::Add(g_job.model);
 				if (P.item >= 0) {
 					Scene::HideShapes(P.item, { "scb", "scabbard", "edgeblood", "\\blood\\", "sheath", "swordholder" });
+					Scene::Unhide(P.item);  // (the game's own copy of the item's mesh is culled: every part of ours came hidden)
 					// shown from the start, on the table under the rune (as Hearthedging shows its weapon while it's measured:
 					// hidden till then, it never came back), and laid flat once it's measured
 					Scene::Place(P.item, { kCenter.x, kCenter.y, kTableZ + 1 }, Quat{}, 1.0f);

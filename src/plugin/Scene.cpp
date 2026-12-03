@@ -1478,6 +1478,28 @@ namespace Scene
 		}
 	}
 
+	void Unhide(Id a_id)
+	{
+		if (!Valid(a_id) || !g_props[a_id].node) {
+			return;
+		}
+		auto& p = g_props[a_id];
+		int   n = 0;
+		RE::BSVisit::TraverseScenegraphObjects(p.node.get(), [&](RE::NiAVObject* a_obj) {
+			if (a_obj && a_obj->GetFlags().any(RE::NiAVObject::Flag::kHidden)) {
+				a_obj->SetAppCulled(false);
+				++n;
+			}
+			return RE::BSVisit::BSVisitControl::kContinue;
+		});
+		if (n) {
+			p.measured = false;
+			p.asked = false;
+			p.tries = 0;
+			spdlog::info("{}: {} part(s) the game had hidden shown", p.model, n);
+		}
+	}
+
 	std::string Describe(Id a_id)
 	{
 		if (!Valid(a_id)) {

@@ -96,6 +96,9 @@ namespace Scene
 	void  Hide(Id a_id, bool a_hidden);
 	// For the log: what a prop is and how it stands (placed, hidden, measured, its shapes, how many were drawn)
 	std::string Describe(Id a_id);
+	// Shows every part the mesh has hidden: the game culls an item's world model in its shared copy (a pair of boots
+	// on the enchanter's table came hidden), and each copy of it is then hidden too
+	void Unhide(Id a_id);
 	Look& LookOf(Id a_id);
 	bool  Bounds(Id a_id, hb::Vec3& a_min, hb::Vec3& a_max);
 	bool  FlatBounds(Id a_id, hb::Vec3& a_min, hb::Vec3& a_max);  // its flattest shape's (the food in a dish), or the whole's  // in its own space, once the graphics card has said
