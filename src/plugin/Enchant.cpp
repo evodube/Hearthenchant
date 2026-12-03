@@ -626,6 +626,18 @@ namespace Enchant
 					g_atBench = true;
 					MuteCreate(true);
 					spdlog::info("At the enchanter: {} items and {} kinds of soul gem watched", g_snap.size(), g_gemSnap.size());
+					// (and anything in the pack with no name: what the enchanter lists as <Missing Name>)
+					if (auto* pc = RE::PlayerCharacter::GetSingleton()) {
+						if (auto* inv = pc->GetInventoryChanges(); inv && inv->entryList) {
+							for (auto* e : *inv->entryList) {
+								const char* nm = e && e->object ? e->object->GetName() : nullptr;
+								if (e && (!e->object || !nm || !*nm)) {
+									spdlog::info("  an entry with no name: form {:08X}, type {}, count {}, {} extra list(s)", e->object ? e->object->GetFormID() : 0u,
+										e->object ? static_cast<int>(e->object->GetFormType()) : -1, e->countDelta, e->extraLists ? std::distance(e->extraLists->begin(), e->extraLists->end()) : 0);
+								}
+							}
+						}
+					}
 					for (const auto& [obj, cs] : g_gemSnap) {
 						spdlog::info("  {} x{}, soul level {} (0 empty, 1 petty .. 5 grand)", obj && obj->GetName() ? obj->GetName() : "?", cs.first, cs.second);
 					}
