@@ -169,6 +169,7 @@ namespace hn
 		std::vector<Stroke> strokes;
 		int                 cur = 0;
 		double              soul = 1, poured = 0, spilled = 0, drainK = 1;
+		double              pourT = 0, offT = 0;  // seconds pouring, and of those off the line (the purity)
 		bool                engaged = false, spill = false;
 		P2                  wisp{};
 		bool                hasWisp = false;

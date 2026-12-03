@@ -271,7 +271,9 @@ namespace hn
 		Stats s;
 		s.rune = Cover();
 		s.steady = precN ? prec / precN : 0.0;
-		s.purity = poured > 0 ? Clamp(1 - spilled / poured) : 1.0;
+		// by time off the line: a second spilled costs seven of drawing in soul, and counted that way half a soul was lost to
+		// a few stumbles and no rune could be Flawless
+		s.purity = pourT > 0 ? Clamp(1 - 1.5 * offT / pourT) : 1.0;
 		double b = 0;
 		for (const double r : tm.res) {
 			b += r;
@@ -398,8 +400,10 @@ namespace hn
 							}
 						}
 					}
+					pourT += dt;
 					if (dmin > tol * 2.2) {
 						spill = true;
+						offT += dt;
 						const double sp = 0.14 * dt;
 						drain += sp;
 						spilled += sp;
