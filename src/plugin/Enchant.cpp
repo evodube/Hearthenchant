@@ -228,8 +228,9 @@ namespace Enchant
 		const char*      kGemModels[5] = { "clutter\\soulgem\\soulgempetty01.nif", "clutter\\soulgem\\soulgemlesser01.nif", "clutter\\soulgem\\soulgemcommon01.nif",
 				 "clutter\\soulgem\\soulgemgreater01.nif", "clutter\\soulgem\\soulgemgrand01.nif" };
 		// the enchanter's candles' flames (where its candles' wicks are, as the preview reads them from its mesh)
-		const double kFlames[12][3] = { { -30.7, 31.9, 97.8 }, { -57.8, 11.9, 90.0 }, { 30.7, 31.9, 97.8 }, { 57.8, 11.9, 90.0 }, { -22.1, 38.3, 99.7 }, { -50.4, 18.5, 92.6 },
-			{ 22.1, 38.3, 99.7 }, { 50.4, 18.5, 92.6 }, { -41.2, 25.0, 95.0 }, { -65.3, 5.0, 86.7 }, { 41.2, 25.0, 95.0 }, { 65.3, 5.0, 86.7 } };
+		// (five a side: the lowest point the mesh gives on each side has no candle under it)
+		const double kFlames[10][3] = { { -30.7, 31.9, 97.8 }, { -57.8, 11.9, 90.0 }, { 30.7, 31.9, 97.8 }, { 57.8, 11.9, 90.0 }, { -22.1, 38.3, 99.7 }, { -50.4, 18.5, 92.6 },
+			{ 22.1, 38.3, 99.7 }, { 50.4, 18.5, 92.6 }, { -41.2, 25.0, 95.0 }, { 41.2, 25.0, 95.0 } };
 
 		struct Lay
 		{
@@ -1228,7 +1229,7 @@ namespace Enchant
 			g_fxb[0].clear();
 			g_fxb[1].clear();
 			g_fxCur = 0;
-			for (int i = 0; i < 12; ++i) {
+			for (int i = 0; i < 10; ++i) {
 				Candle({ kFlames[i][0], kFlames[i][1], kFlames[i][2] }, i);
 			}
 			DrawDust();
