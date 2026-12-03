@@ -1203,8 +1203,7 @@ namespace Enchant
 				const double w = 1.05 * (1 - t * 0.45) * f, h = 4.2 * (1 - t * 0.35) * f;
 				Upright({ p.x + sway * t * 2, p.y, p.z + 0.1 + t * 0.9 }, w, h, { 1, 0.95f, 0.85f }, 0.75 * (1 - t * 0.7), 3, fr);
 			}
-			SpriteT({ p.x, p.y, p.z + 1.8 }, 11 * f, 4.5 * f, { 1, 0.72f, 0.42f }, 0.45, 4);
-			Sprite({ p.x, p.y, p.z + 1.6 }, 10 * f, { 1, 0.55f, 0.25f }, 0.1);
+			// (no glow round the flame: just the flame)
 		}
 		struct Dust
 		{
@@ -1274,8 +1273,7 @@ namespace Enchant
 					// (a hair toward the eye: inside its glass, it'd be hidden by it)
 					Vtx(Toward({ v[0], v[1], v[2] }, 0.35), v[3] + su, v[4] + sv, 8, oc, 0.9 * kOrbColor[3] * v[5]);
 				}
-				const double pulse = 0.9 + 0.1 * std::sin(g_clock * 1.3);
-				Sprite({ kGlowMid[0], kGlowMid[1], kGlowMid[2] }, kGlowHalf, { kGlowColor[0], kGlowColor[1], kGlowColor[2] }, kGlowColor[3] * 1.75 * 0.35 * pulse);
+				// (its glow card, Glow11, left out: no green haze round the orb)
 			}
 			DrawDust();
 			if (!g_run || g_phase != Phase::Working) {
@@ -1547,19 +1545,14 @@ namespace Enchant
 			if (!P.gemFit && P.gems[0] >= 0 && Scene::Bounds(P.gems[0], P.gemLo, P.gemHi)) {
 				P.gemFit = true;
 			}
-			// the enchanter: its mesh drawn without its root's own transform, so it's set by its size where the
-			// preview's is (178 wide, standing on the floor, its middle at y -3.7): the table, the candles' wicks and the
-			// rune's place all as the preview has them
+			// the enchanter: at the origin as its file has it (its root carries no transform of its own), so the candles'
+			// flame nodes, the orb and the table are where the mesh puts them; its size only logged
 			if (!P.benchFit && P.bench >= 0) {
 				Vec3 lo, hi;
 				if (Scene::Bounds(P.bench, lo, hi)) {
 					P.benchFit = true;
-					const double w = hi.x - lo.x, sc = w > 1 ? 177.907 / w : 1.0;
-					const Vec3   pos{ -(lo.x + hi.x) / 2 * sc, -3.6908 - (lo.y + hi.y) / 2 * sc, -lo.z * sc };
-					Scene::Place(P.bench, pos, Quat{}, static_cast<float>(sc));
 					Scene::Hide(P.bench, false);
-					spdlog::info("The enchanter measures ({:.1f}, {:.1f}, {:.1f}) .. ({:.1f}, {:.1f}, {:.1f}): set at ({:.1f}, {:.1f}, {:.1f}), scale {:.3f}", lo.x, lo.y, lo.z, hi.x, hi.y,
-						hi.z, pos.x, pos.y, pos.z, sc);
+					spdlog::info("The enchanter measures ({:.1f}, {:.1f}, {:.1f}) .. ({:.1f}, {:.1f}, {:.1f})", lo.x, lo.y, lo.z, hi.x, hi.y, hi.z);
 				}
 			}
 			const C3 ec = ECol(), G = GCol();
