@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes src/sim/Glyphs.inc from assets/glyphs/glyphs.json: the 46 runes as the preview draws them.
 Each glyph: its traced strokes (stroke 0 the frame) and their line weights, the small parts that light by themselves
-(auto) and the fine ornament (decor). Rune units: the frame's radius about 0.95, x right, y down.
+(auto, and every arrow's head: only its line is traced) and the fine ornament (decor). Rune units: the frame's radius about 0.95, x right, y down.
 --check fails if the file in the repo is out of date."""
 import json, pathlib, sys
 
@@ -21,10 +21,29 @@ def add(g, kind, s, w):
         pts.extend((round(x, 4), round(y, 4)))
     strokes.append((g, kind, start, len(s), w))
 
+import math
+def arrowhead(i, s):
+    # a small V capping a line (an arrow's head, ->): it lights by itself as the rune fills, only the line is traced
+    if i == 0 or len(s) != 3:
+        return False
+    a, b, c = s
+    u, v = (b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])
+    lu, lv = math.hypot(*u), math.hypot(*v)
+    if lu + lv > 0.37 or lu < 1e-6 or lv < 1e-6:
+        return False
+    turn = math.degrees(math.acos(max(-1.0, min(1.0, (u[0] * v[0] + u[1] * v[1]) / (lu * lv)))))
+    return turn >= 75
+
 for gi, name in enumerate(src["glyphs"]):
     names.append(name)
-    for s, w in zip(src["glyphs"][name], src["widths"][name]):
-        add(gi, 0, s, w)
+    heads = []
+    for i, (s, w) in enumerate(zip(src["glyphs"][name], src["widths"][name])):
+        if arrowhead(i, s):
+            heads.append((s, w))
+        else:
+            add(gi, 0, s, w)
+    for s, w in heads:
+        add(gi, 1, s, w)
     a = src.get("auto", {}).get(name)
     if a:
         for s, w in zip(a["strokes"], a["widths"]):

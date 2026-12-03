@@ -880,7 +880,11 @@ namespace Enchant
 				P.item = Scene::Add(g_job.model);
 				if (P.item >= 0) {
 					Scene::HideShapes(P.item, { "scb", "scabbard", "edgeblood", "\\blood\\", "sheath", "swordholder" });
-					Scene::Hide(P.item, true);
+					// shown from the start, on the table under the rune (as Hearthedging shows its weapon while it's measured:
+					// hidden till then, it never came back), and laid flat once it's measured
+					Scene::Place(P.item, { kCenter.x, kCenter.y, kTableZ + 1 }, Quat{}, 1.0f);
+				} else {
+					spdlog::warn("{}: its mesh {} didn't load", g_job.name, g_job.model);
 				}
 			}
 			for (int i = 0; i < 3; ++i) {
@@ -1255,7 +1259,7 @@ namespace Enchant
 			g_fxb[1].clear();
 			g_fxCur = 0;
 			for (int i = 0; i < 10; ++i) {
-				Candle({ kFlames[i][0], kFlames[i][1], kFlames[i][2] }, i);
+				Candle({ kFlames[i][0], kFlames[i][1], kFlames[i][2] - 1.1 }, i);  // (a little lower: down onto the wick)
 			}
 			DrawDust();
 			if (!g_run || g_phase != Phase::Working) {
@@ -2565,10 +2569,7 @@ namespace Enchant
 					Scene::Hide(P.bench, false);  // (never measured: as it comes)
 				}
 				if (!itemIn) {
-					spdlog::warn("{}: its mesh never said how big it is: laid out without it", g_job.name);
-					if (P.item >= 0) {
-						Scene::Hide(P.item, true);
-					}
+					spdlog::warn("{}: its mesh hasn't said how big it is yet: left where it is", g_job.name);
 				}
 				if (Config::Get().ask) {
 					g_phase = Phase::Ask;
