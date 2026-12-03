@@ -58,6 +58,5 @@ for k, f in enumerate((2400, 3200, 3900)):            # the soul spilling off th
     write('spill_%d' % k, noise(0.08, 0.18, 'bandpass', f, seed=k + 1))
 for k, f in enumerate((3000, 4000, 5000)):            # the rune hissing as it nears white heat
     write('hiss_%d' % k, noise(0.07, 1.0, 'bandpass', f, seed=k + 7))
-write('thud_0', thud())                               # a layer cracking
-write('tick_0', noise(0.05, 0.1, 'highpass', 6000, seed=3))  # a gem turning
+# (a gem turning, a layer cracking and a layer setting are recorded sounds now: see assets/sounds/CREDITS.txt)
 print('wrote', sorted(os.listdir(OUT)))

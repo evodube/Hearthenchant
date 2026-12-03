@@ -1710,6 +1710,13 @@ namespace Enchant
 			Scene::SetFx(std::move(mx), std::move(ad), 0.8f, 1.2f);
 		}
 
+		// a take of the spell impact in the enchantment's element (fire, frost, shock, or the rest: arcane)
+		std::string ElementTake()
+		{
+			static const char* const kEl[4] = { "arcane_", "fire_", "frost_", "shock_" };
+			return std::string(kEl[std::clamp(g_job.def->snd, 0, 3)]) + std::to_string(static_cast<int>(Rnd() * 3) % 3);
+		}
+
 		// ---------------------------------------------------------------- the play: events into sounds, sparks and words
 		void Events()
 		{
@@ -1721,7 +1728,7 @@ namespace Enchant
 				switch (e.kind) {
 				case K::GemTurned:
 					Bell(523 * std::pow(2.0, e.b / 6.0), 0.14);
-					Audio::Play({ "tick_0", 1.0f, 1.0f });
+					Audio::Take("gem_", 0.9f, 0.08f);  // a crystal tap
 					Burst(GemTip(e.a), G, 10, 16, 0.6);
 					Rumble(0.15f, 0.25f, 90);
 					if (e.b == 3) {
@@ -1761,7 +1768,8 @@ namespace Enchant
 					{
 						const double q = e.q;
 						g_waves.push_back({ g_clock, q });
-						GameSound::Play(GameSound::kRuneImpact, static_cast<float>(0.3 + q * 0.4), static_cast<float>(0.85 + e.a * 0.1));
+						// the layer set: a spell's impact in the enchantment's element, rising a little with each layer
+						Audio::Play({ ElementTake(), static_cast<float>(0.35 + q * 0.45), static_cast<float>(0.85 + e.a * 0.08) });
 						Bell(kScale[std::min(8, 2 + e.a * 2)], 0.12 + q * 0.2);
 						Burst(ToW(0, 0, ItemTop() + 1), q > 0.6 ? ec : C3{ 1, 0.7f, 0.4f }, static_cast<int>(std::round(10 + q * 30)), 30 + q * 20, 1);
 						Flash(Tr(e.word) + ".", 1);
@@ -1770,7 +1778,7 @@ namespace Enchant
 					break;
 				case K::Cracked:
 					GameSound::Play(GameSound::kItemDestroy, 0.6f);
-					Audio::Play({ "thud_0", 1.0f, 1.0f });
+					Audio::Take("crack_", 1.0f, 0.05f);  // glass breaking: the rune cracks
 					Burst(ToW(0, 0, g_lay.zr + 2), kRed, 40, 45, 0.9, -50);
 					g_waves.push_back({ g_clock, -1 });
 					Flash(Tr("Too much: the rune cracks and the layer is lost."), 1.6);
@@ -1779,7 +1787,7 @@ namespace Enchant
 				case K::Bound:
 					{
 						static const char* const kSnd[4] = { GameSound::kEnchOther, GameSound::kEnchFire, GameSound::kEnchFrost, GameSound::kEnchShock };
-						GameSound::Play(GameSound::kRuneImpact, 0.7f);
+						Audio::Play({ ElementTake(), 1.0f, 0.8f });  // (deeper: the whole rune set)
 						GameSound::Play(kSnd[std::clamp(g_job.def->snd, 0, 3)], 0.6f);
 						Burst(ToW(0, 0, ItemTop() + 1), ec, 70, 55, 1.3);
 						g_waves.push_back({ g_clock, 2 });

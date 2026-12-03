@@ -143,6 +143,7 @@ jobs:
           Copy-Item build/Release/Hearthenchant.dll "$out/Data/SKSE/Plugins/"
           Copy-Item Hearthenchant.ini "$out/Data/SKSE/Plugins/"
           Copy-Item assets/sounds/*.wav "$p/Sounds/"
+          Copy-Item assets/sounds/CREDITS.txt "$p/Sounds/"
           Copy-Item assets/fonts/* "$p/Fonts/"
           Copy-Item assets/ui/*.rgba "$p/UI/"
           Copy-Item assets/translations/* "$p/Translations/"

@@ -11,8 +11,9 @@ namespace Config
 {
 	// our own sounds that can be turned up or down one by one (the game's own enchanting sounds follow the sliders):
 	// their names and what the settings page calls them
-	inline constexpr const char* kSoundNames[] = { "bell", "hiss", "spill", "thud", "tick" };
-	inline constexpr const char* kSoundLabels[] = { "The gems' and the tempering's bells", "The rune hissing hot", "The soul spilling off the line", "A layer cracking", "A gem turning" };
+	inline constexpr const char* kSoundNames[] = { "bell", "hiss", "spill", "gem", "crack", "fire", "frost", "shock", "arcane" };
+	inline constexpr const char* kSoundLabels[] = { "The gems' and the tempering's bells", "The rune hissing hot", "The soul spilling off the line", "A gem turning",
+		"A layer cracking", "A layer set: fire", "A layer set: frost", "A layer set: shock", "A layer set: everything else" };
 
 	struct Values
 	{
