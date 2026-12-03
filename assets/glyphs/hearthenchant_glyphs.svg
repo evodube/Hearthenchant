@@ -1,0 +1,431 @@
+<!-- Hearthenchant glyphs. Use: <svg width="64" height="64" style="color:#ffc98a"><use href="#weapon-flame"/></svg> -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="weapon-flame" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 8L121.1 49.5L99.3 116.5L28.7 116.5L6.9 49.5Z" stroke-width="4.5"/>
+      <path d="M64 17L112.5 52.2L94 109.3L34 109.3L15.5 52.2Z" stroke-width="1.6"/>
+      <g transform="translate(64 70)" stroke-width="3.6">
+        <path d="M2 -26C2 -12 18 -6 18 10C18 20 10 26 0 26C-10 26 -18 20 -18 10C-18 2 -12 -4 -8 -10C-6 -4 -3 -2 0 -2C4 -8 4 -18 2 -26ZM1 8C-5 13 -6 19 0 21C6 19 5 13 1 8ZM-26 -14C-31 -6 -22 2 -26 12M26 -14C31 -6 22 2 26 12"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="weapon-frost" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 8L121.1 49.5L99.3 116.5L28.7 116.5L6.9 49.5Z" stroke-width="4.5"/>
+      <path d="M64 17L112.5 52.2L94 109.3L34 109.3L15.5 52.2Z" stroke-width="1.6"/>
+      <path d="M64.0 94.1L64.0 42.0M86.6 55.0L41.4 81.1M41.4 55.0L86.6 81.1M58.6 45.6L60.5 47.5L61.7 48.5L62.8 49.0L64.0 49.2L65.2 49.0L66.3 48.5L67.5 47.5L69.4 45.6M41.8 61.5L44.5 60.7L45.9 60.2L47.0 59.5L47.7 58.6L48.1 57.5L48.2 56.2L47.9 54.8L47.2 52.1M47.2 83.9L47.9 81.3L48.2 79.8L48.1 78.5L47.7 77.4L47.0 76.5L45.9 75.8L44.5 75.3L41.8 74.6M69.4 90.5L67.5 88.6L66.3 87.6L65.2 87.0L64.0 86.8L62.8 87.0L61.7 87.6L60.5 88.6L58.6 90.5M86.2 74.6L83.5 75.3L82.1 75.8L81.0 76.5L80.3 77.4L79.9 78.5L79.8 79.8L80.1 81.3L80.8 83.9M80.8 52.1L80.1 54.8L79.8 56.2L79.9 57.5L80.3 58.6L81.0 59.5L82.1 60.2L83.5 60.7L86.2 61.5M61.3 63.3L59.6 64.3L59.1 64.8L58.7 65.4L58.6 66.0L58.6 68.3L58.7 69.7L58.9 70.3L59.5 71.3L59.9 71.8L61.0 72.6L62.2 73.2L63.4 73.6L64.0 73.6L64.6 73.6L65.8 73.2L67.0 72.6L68.1 71.8L68.5 71.3L69.1 70.3L69.3 69.7L69.4 68.3L69.4 67.0L69.1 65.8L68.5 64.7L67.6 63.8L65.3 62.5L64.7 62.2L64.0 62.1L63.3 62.2L61.3 63.3" stroke-width="3.6"/>
+    </g>
+  </symbol>
+  <symbol id="weapon-shock" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 8L121.1 49.5L99.3 116.5L28.7 116.5L6.9 49.5Z" stroke-width="4.5"/>
+      <path d="M64 17L112.5 52.2L94 109.3L34 109.3L15.5 52.2Z" stroke-width="1.6"/>
+      <g transform="translate(64 70)" stroke-width="3.6">
+        <path d="M4 -26L-8 2H2L-6 26M-17 -16L-23 -2H-17L-23 12M19 -8L13 6H19L13 20"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="weapon-absorb_health" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 8L121.1 49.5L99.3 116.5L28.7 116.5L6.9 49.5Z" stroke-width="4.5"/>
+      <path d="M64 17L112.5 52.2L94 109.3L34 109.3L15.5 52.2Z" stroke-width="1.6"/>
+      <path d="M64.0 46.7L62.5 49.2L58.1 55.7L56.7 58.3L55.7 60.3L54.6 63.1L53.9 65.7L53.5 68.4L53.5 70.7L53.7 73.0L54.4 75.1L55.3 76.9L56.0 77.9L56.8 78.7L58.3 80.0L60.2 81.0L62.1 81.6L64.2 81.8L66.1 81.6L67.2 81.3L68.1 80.9L70.0 79.8L71.5 78.5L72.7 76.9L73.3 75.9L73.8 74.8L74.2 73.5L74.4 72.5L74.5 70.4L74.4 67.6L73.9 65.2L73.3 62.7L72.3 60.3L71.3 58.3L69.9 55.7L65.5 49.2L64.0 46.7M57.7 71.3L57.7 72.3L58.0 73.4L58.4 74.5L58.9 75.3L59.5 76.0L60.1 76.6L60.9 77.1L61.9 77.6M43.0 51.4L41.6 53.3L40.3 55.3L39.2 57.4L38.3 59.6L37.6 61.9L37.1 64.3L36.8 66.6L36.6 69.0L36.8 71.4L37.1 73.7L37.6 76.1L38.3 78.4L39.2 80.6L40.3 82.7L41.6 84.7L43.0 86.6M37.6 64.1L39.4 65.6L40.4 66.6L40.8 67.0L41.3 68.0L41.4 69.0L41.3 70.0L40.8 71.0L40.4 71.4L39.4 72.4L37.6 73.9M85.0 86.6L86.4 84.7L87.7 82.7L88.8 80.6L89.7 78.4L90.4 76.1L90.9 73.7L91.2 71.4L91.4 69.0L91.2 66.6L90.9 64.3L90.4 61.9L89.7 59.6L88.8 57.4L87.7 55.3L86.4 53.3L85.0 51.4M90.4 73.9L88.6 72.4L87.6 71.4L87.2 71.0L86.7 70.0L86.6 69.0L86.7 68.0L87.2 67.0L87.6 66.6L88.6 65.6L90.4 64.1" stroke-width="3.6"/>
+    </g>
+  </symbol>
+  <symbol id="weapon-absorb_magicka" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 8L121.1 49.5L99.3 116.5L28.7 116.5L6.9 49.5Z" stroke-width="4.5"/>
+      <path d="M64 17L112.5 52.2L94 109.3L34 109.3L15.5 52.2Z" stroke-width="1.6"/>
+      <path d="M64.0 53.7L61.5 53.9L60.3 54.2L58.5 54.8L56.3 55.9L54.8 57.0L53.8 57.9L53.0 58.8L51.9 60.3L50.7 62.5L50.1 64.3L49.9 65.5L49.6 68.0L49.9 70.5L50.1 71.7L50.7 73.5L51.9 75.7L53.0 77.3L53.8 78.2L54.8 79.0L56.3 80.1L58.5 81.3L60.3 81.9L61.5 82.2L64.0 82.4L66.5 82.2L67.7 81.9L69.5 81.3L71.7 80.1L73.2 79.0L74.2 78.2L75.0 77.3L76.1 75.7L77.3 73.5L77.9 71.7L78.1 70.5L78.4 68.0L78.1 65.5L77.9 64.3L77.3 62.5L76.1 60.3L75.0 58.8L74.2 57.9L73.2 57.0L71.7 55.9L69.5 54.8L67.7 54.2L66.5 53.9L64.0 53.7M63.0 61.9L62.4 64.5L62.1 65.3L61.5 65.8L60.5 66.4L56.5 67.4L56.0 67.7L55.8 67.9L55.7 68.1L56.0 68.3L56.8 68.7L59.7 69.4L60.3 69.7L61.3 70.3L62.0 71.2L62.3 71.7L62.8 72.9L63.4 75.5L63.7 76.1L63.9 76.2L64.0 76.3L64.3 76.1L64.7 75.3L65.4 72.3L65.7 71.7L66.3 70.7L67.2 70.0L67.7 69.7L68.9 69.3L71.5 68.6L72.0 68.3L72.2 68.2L72.3 68.0L72.0 67.7L71.5 67.4L68.9 66.8L67.7 66.4L66.7 65.7L66.3 65.3L65.7 64.3L65.4 63.8L64.4 59.4L64.1 58.8L63.8 58.9L63.7 59.3L63.0 61.9M43.0 51.4L41.6 53.3L40.3 55.3L39.2 57.4L38.3 59.6L37.6 61.9L37.1 64.3L36.8 66.6L36.6 69.0L36.8 71.4L37.1 73.7L37.6 76.1L38.3 78.4L39.2 80.6L40.3 82.7L41.6 84.7L43.0 86.6M37.6 64.1L39.4 65.6L40.4 66.6L40.8 67.0L41.3 68.0L41.4 69.0L41.3 70.0L40.8 71.0L40.4 71.4L39.4 72.4L37.6 73.9M85.0 86.6L86.4 84.7L87.7 82.7L88.8 80.6L89.7 78.4L90.4 76.1L90.9 73.7L91.2 71.4L91.4 69.0L91.2 66.6L90.9 64.3L90.4 61.9L89.7 59.6L88.8 57.4L87.7 55.3L86.4 53.3L85.0 51.4M90.4 73.9L88.6 72.4L87.6 71.4L87.2 71.0L86.7 70.0L86.6 69.0L86.7 68.0L87.2 67.0L87.6 66.6L88.6 65.6L90.4 64.1" stroke-width="3.6"/>
+    </g>
+  </symbol>
+  <symbol id="weapon-absorb_stamina" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 8L121.1 49.5L99.3 116.5L28.7 116.5L6.9 49.5Z" stroke-width="4.5"/>
+      <path d="M64 17L112.5 52.2L94 109.3L34 109.3L15.5 52.2Z" stroke-width="1.6"/>
+      <path d="M50.7 79.8L61.5 73.4L62.8 72.8L64.0 72.6L65.2 72.8L66.5 73.4L77.3 79.8M52.5 69.5L61.2 63.5L62.5 62.8L63.7 62.6L64.9 62.6L66.1 63.1L75.5 69.5M54.3 59.2L61.5 53.4L62.6 52.8L63.2 52.6L64.3 52.6L65.4 52.8L66.5 53.4L73.7 59.2M43.0 51.4L41.6 53.3L40.3 55.3L39.2 57.4L38.3 59.6L37.6 61.9L37.1 64.3L36.8 66.6L36.6 69.0L36.8 71.4L37.1 73.7L37.6 76.1L38.3 78.4L39.2 80.6L40.3 82.7L41.6 84.7L43.0 86.6M37.6 64.1L39.4 65.6L40.4 66.6L40.8 67.0L41.3 68.0L41.4 69.0L41.3 70.0L40.8 71.0L40.4 71.4L39.4 72.4L37.6 73.9M85.0 86.6L86.4 84.7L87.7 82.7L88.8 80.6L89.7 78.4L90.4 76.1L90.9 73.7L91.2 71.4L91.4 69.0L91.2 66.6L90.9 64.3L90.4 61.9L89.7 59.6L88.8 57.4L87.7 55.3L86.4 53.3L85.0 51.4M90.4 73.9L88.6 72.4L87.6 71.4L87.2 71.0L86.7 70.0L86.6 69.0L86.7 68.0L87.2 67.0L87.6 66.6L88.6 65.6L90.4 64.1" stroke-width="3.6"/>
+    </g>
+  </symbol>
+  <symbol id="weapon-weakening" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 8L121.1 49.5L99.3 116.5L28.7 116.5L6.9 49.5Z" stroke-width="4.5"/>
+      <path d="M64 17L112.5 52.2L94 109.3L34 109.3L15.5 52.2Z" stroke-width="1.6"/>
+      <g transform="translate(64 70)" stroke-width="3.6">
+        <path d="M-9 -13a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM0 -18V-8M-5 -13H5M0 -4V24M-6 17L0 24L6 17"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="weapon-crushing" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 8L121.1 49.5L99.3 116.5L28.7 116.5L6.9 49.5Z" stroke-width="4.5"/>
+      <path d="M64 17L112.5 52.2L94 109.3L34 109.3L15.5 52.2Z" stroke-width="1.6"/>
+      <g transform="translate(64 70)" stroke-width="3.6">
+        <path d="M-12 -16L0 -26L12 -16M-12 -6L0 -16L12 -6M0 -2V24M-6 17L0 24L6 17"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="weapon-foulness" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 8L121.1 49.5L99.3 116.5L28.7 116.5L6.9 49.5Z" stroke-width="4.5"/>
+      <path d="M64 17L112.5 52.2L94 109.3L34 109.3L15.5 52.2Z" stroke-width="1.6"/>
+      <g transform="translate(64 70)" stroke-width="3.6">
+        <path d="M3 -21a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM4 -13L-2 3M3 -11L10 -5L15 -9M3 -11L-5 -8L-9 -13M-2 3L6 10L5 21M-2 3L-9 11L-17 11M-26 -10H-17M-28 -2H-19M-26 6H-17"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="weapon-hardening" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 8L121.1 49.5L99.3 116.5L28.7 116.5L6.9 49.5Z" stroke-width="4.5"/>
+      <path d="M64 17L112.5 52.2L94 109.3L34 109.3L15.5 52.2Z" stroke-width="1.6"/>
+      <g transform="translate(64 70)" stroke-width="3.6">
+        <path d="M-15 -24H15M-15 24H15M-11 -24C-11 -10 -2 -6 -2 0C-2 6 -11 10 -11 24M11 -24C11 -10 2 -6 2 0C2 6 11 10 11 24M-8 -14H8M-8 20Q0 13 8 20"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="weapon-prismatic_onslaught" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 8L121.1 49.5L99.3 116.5L28.7 116.5L6.9 49.5Z" stroke-width="4.5"/>
+      <path d="M64 17L112.5 52.2L94 109.3L34 109.3L15.5 52.2Z" stroke-width="1.6"/>
+      <g transform="translate(64 70)" stroke-width="3.6">
+        <path d="M-8 -8H8L16 0L0 22L-16 0ZM-16 0H16M-4 -8L-7 0L0 22L7 0L4 -8M6 -10C6 -20 12 -26 18 -22C22 -18 20 -13 15 -14"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="weapon-decrease_health" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 8L121.1 49.5L99.3 116.5L28.7 116.5L6.9 49.5Z" stroke-width="4.5"/>
+      <path d="M64 17L112.5 52.2L94 109.3L34 109.3L15.5 52.2Z" stroke-width="1.6"/>
+      <g transform="translate(64 70)" stroke-width="3.6">
+        <path d="M0 -1.9C-7.7 -7.4 -13.2 -11.8 -13.2 -17.3C-13.2 -21.7 -9.9 -24.45 -6.6 -24.45C-3.3 -24.45 -1.1 -22.25 0 -20.05C1.1 -22.25 3.3 -24.45 6.6 -24.45C9.9 -24.45 13.2 -21.7 13.2 -17.3C13.2 -11.8 7.7 -7.4 0 -1.9ZM0 -1V20M-9 2H9M-5 15L0 22L5 15"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="weapon-weapon_damage" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 8L121.1 49.5L99.3 116.5L28.7 116.5L6.9 49.5Z" stroke-width="4.5"/>
+      <path d="M64 17L112.5 52.2L94 109.3L34 109.3L15.5 52.2Z" stroke-width="1.6"/>
+      <g transform="translate(64 70)" stroke-width="3.6">
+        <path d="M0 -14V24M-9 14H9M-5 -8L0 -15L5 -8M-8 -20L0 -27L8 -20"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="weapon-poison" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 8L121.1 49.5L99.3 116.5L28.7 116.5L6.9 49.5Z" stroke-width="4.5"/>
+      <path d="M64 17L112.5 52.2L94 109.3L34 109.3L15.5 52.2Z" stroke-width="1.6"/>
+      <g transform="translate(64 70)" stroke-width="3.6">
+        <path d="M0 -13.099999999999998C-5.699999999999999 -3.5999999999999996 -13.299999999999999 4 -13.299999999999999 11.6C-13.299999999999999 19.2 -7.6 24.9 0 24.9C7.6 24.9 13.299999999999999 19.2 13.299999999999999 11.6C13.299999999999999 4 5.699999999999999 -3.5999999999999996 0 -13.099999999999998ZM-12 -20a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM6 -25a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="armor-health" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 20Q64 6 112 20V62C112 90 90 108 64 122C38 108 16 90 16 62Z" stroke-width="4.5"/>
+      <path d="M25 29Q64 17 103 29V62C103 84 86 99 64 111C42 99 25 84 25 62Z" stroke-width="1.6"/>
+      <g transform="translate(64 76) scale(0.85)" stroke-width="4.2">
+        <path d="M0 22C-14 12 -24 4 -24 -6C-24 -14 -18 -19 -12 -19C-6 -19 -2 -15 0 -11C2 -15 6 -19 12 -19C18 -19 24 -14 24 -6C24 4 14 12 0 22ZM0 -6V8M-7 1H7"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="armor-magicka" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 20Q64 6 112 20V62C112 90 90 108 64 122C38 108 16 90 16 62Z" stroke-width="4.5"/>
+      <path d="M25 29Q64 17 103 29V62C103 84 86 99 64 111C42 99 25 84 25 62Z" stroke-width="1.6"/>
+      <g transform="translate(64 76) scale(0.85)" stroke-width="4.2">
+        <path d="M0 -27L9 -9L27 0L9 9L0 27L-9 9L-27 0L-9 -9ZM0 -5V5M-5 0H5"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="armor-stamina" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 20Q64 6 112 20V62C112 90 90 108 64 122C38 108 16 90 16 62Z" stroke-width="4.5"/>
+      <path d="M25 29Q64 17 103 29V62C103 84 86 99 64 111C42 99 25 84 25 62Z" stroke-width="1.6"/>
+      <g transform="translate(64 76) scale(0.85)" stroke-width="4.2">
+        <path d="M0 -28V-16M-6 -22H6M-15 2L0 -10L15 2M-15 18L0 6L15 18"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="armor-prismatic_defense" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 20Q64 6 112 20V62C112 90 90 108 64 122C38 108 16 90 16 62Z" stroke-width="4.5"/>
+      <path d="M25 29Q64 17 103 29V62C103 84 86 99 64 111C42 99 25 84 25 62Z" stroke-width="1.6"/>
+      <g transform="translate(64 76) scale(0.85)" stroke-width="4.2">
+        <path d="M0 -24L20 10L0 22L-20 10ZM0 -24V22M-20 10L0 0L20 10"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-flame_resist" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M-20 -24Q0 -28 20 -24V-4C20 11 10 20 0 26C-10 20 -20 11 -20 -4ZM1.1 -14.3C1.1 -6.6 9.9 -3.3 9.9 5.5C9.9 11 5.5 14.3 0 14.3C-5.5 14.3 -9.9 11 -9.9 5.5C-9.9 1.1 -6.6 -2.2 -4.4 -5.5C-3.3 -2.2 -1.65 -1.1 0 -1.1C2.2 -4.4 2.2 -9.9 1.1 -14.3ZM0.55 4.4C-2.75 7.15 -3.3 10.45 0 11.55C3.3 10.45 2.75 7.15 0.55 4.4Z"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-frost_resist" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M-20 -24Q0 -28 20 -24V-4C20 11 10 20 0 26C-10 20 -20 11 -20 -4ZM-0.0 -17.0L0.0 17.0M14.7 -8.5L-14.7 8.5M14.7 8.5L-14.7 -8.5M-4.1 12.6L0.0 8.2L4.1 12.6M-12.9 2.8L-7.1 4.1L-8.9 9.8M-8.9 -9.8L-7.1 -4.1L-12.9 -2.8M4.1 -12.6L-0.0 -8.2L-4.1 -12.6M12.9 -2.8L7.1 -4.1L8.9 -9.8M8.9 9.8L7.1 4.1L12.9 2.8"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-shock_resist" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M-20 -24Q0 -28 20 -24V-4C20 11 10 20 0 26C-10 20 -20 11 -20 -4ZM3.8 -18.2L-4.6 1.4L2.4 1.4L-3.2 18.2"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-poison_resist" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M-20 -24Q0 -28 20 -24V-4C20 11 10 20 0 26C-10 20 -20 11 -20 -4ZM0 -6.45C-3.15 -1.2 -7.35 3 -7.35 7.2C-7.35 11.4 -4.2 14.55 0 14.55C4.2 14.55 7.35 11.4 7.35 7.2C7.35 3 3.15 -1.2 0 -6.45ZM-9.5 -13a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM5 -16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-disease_resist" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M-20 -24Q0 -28 20 -24V-4C20 11 10 20 0 26C-10 20 -20 11 -20 -4ZM-6.5 0a6.5 6.5 0 1 0 13.0 0a6.5 6.5 0 1 0 -13.0 0ZM0.0 9.0L0.0 14.0M-7.8 4.5L-12.1 7.0M-7.8 -4.5L-12.1 -7.0M-0.0 -9.0L-0.0 -14.0M7.8 -4.5L12.1 -7.0M7.8 4.5L12.1 7.0"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-health_recovery" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M8.2 -22.6A24 24 0 1 0 22.6 -8.2M29.6 -3.3L22.5 -8.2L20.2 0.1M0 12C-7 7 -12 3 -12 -2C-12 -6 -9 -8.5 -6 -8.5C-3 -8.5 -1 -6.5 0 -4.5C1 -6.5 3 -8.5 6 -8.5C9 -8.5 12 -6 12 -2C12 3 7 7 0 12Z"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-magicka_recovery" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M8.2 -22.6A24 24 0 1 0 22.6 -8.2M29.6 -3.3L22.5 -8.2L20.2 0.1M0 -12L3 -3.6L11.4 0L3 3.6L0 12L-3 3.6L-11.4 0L-3 -3.6Z"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-stamina_recovery" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M8.2 -22.6A24 24 0 1 0 22.6 -8.2M29.6 -3.3L22.5 -8.2L20.2 0.1M-7 -6L0 -12L7 -6M-7 1L0 -5L7 1M-7 8L0 2L7 8"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-increase_magical_harm" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M0.0 -14.0L2.7 -2.5L12.7 -8.7L6.5 1.3L18.0 4.0L6.5 6.7L12.7 16.7L2.7 10.5L0.0 22.0L-2.7 10.5L-12.7 16.7L-6.5 6.7L-18.0 4.0L-6.5 1.3L-12.7 -8.7L-2.7 -2.5ZM-7 -21L0 -27L7 -21"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-increase_physical_harm" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M0 -2V24M-12 -15H12V-3H-12ZM-7 -21L0 -27L7 -21"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-bashing" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M-10 0a14 14 0 1 0 28 0a14 14 0 1 0 -28 0ZM0 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM-24 -12L-17 -8M-26 0H-18M-24 12L-17 8"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-bracing" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M-14 -20Q0 -24 14 -20V-4C14 8 7 15 0 20C-7 15 -14 8 -14 -4ZM-22 -10V12M22 -10V12"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-decrease_physical_harm" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M0 -12V14M-12 -25H12V-13H-12ZM-7 21L0 27L7 21"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-decrease_spell_harm" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M0.0 -22.0L2.7 -10.5L12.7 -16.7L6.5 -6.7L18.0 -4.0L6.5 -1.3L12.7 8.7L2.7 2.5L0.0 14.0L-2.7 2.5L-12.7 8.7L-6.5 -1.3L-18.0 -4.0L-6.5 -6.7L-12.7 -16.7L-2.7 -10.5ZM-7 21L0 27L7 21"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-potion_boost" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M-5 -24H5M-3 -24V-8L-20 17Q-22 24 -15 24H15Q22 24 20 17L3 -8V-24M-8 15a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM4 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-potion_speed" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M8.2 -22.6A24 24 0 1 0 22.6 -8.2M29.6 -3.3L22.5 -8.2L20.2 0.1M-2.75 -13.2H2.75M-1.65 -13.2V-4.4L-11 9.35Q-12.1 13.2 -8.25 13.2H8.25Q12.1 13.2 11 9.35L1.65 -4.4V-13.2"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-prismatic_recovery" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M8.2 -22.6A24 24 0 1 0 22.6 -8.2M29.6 -3.3L22.5 -8.2L20.2 0.1M0 -15.4L12 5L0 12.2L-12 5ZM0 -15.4V12.2M-12 5L0 -1L12 5"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-reduce_spell_cost" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M0 -16C-6 -21 -16 -21 -22 -17V12C-16 8 -6 8 0 13C6 8 16 8 22 12V-17C16 -21 6 -21 0 -16ZM0 -16V13M-7 21L0 27L7 21"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-reduce_skill_cost" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M0.0 -21.0L4.4 -9.1L17.1 -8.6L7.1 -0.7L10.6 11.6L0.0 4.5L-10.6 11.6L-7.1 -0.7L-17.1 -8.6L-4.4 -9.1ZM-7 21L0 27L7 21"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="jewelry-reduce_feat_cost" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M-4 -14V-20Q-4 -24 0 -24Q4 -24 4 -20V-14M-8 -14H8L20 14H-20ZM-7 21L0 27L7 21"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="new-archery" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M-4 -26C16 -14 16 14 -4 26M-4 -26V26M-24 0H24M16 -6L24 0L16 6M-24 0L-28 -4M-24 0L-28 4M-19 0L-23 -4M-19 0L-23 4"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="new-sneak" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <path d="M34 64C49 43 79 43 94 64C79 85 49 85 34 64M55 64C55 53 73 53 73 64C73 75 55 75 55 64M64 55L64 73" stroke-width="3.6"/>
+    </g>
+  </symbol>
+  <symbol id="new-lockpicking" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M-4.8 -4.8A10.8 10.8 0 1 1 4.8 -4.8L9.6 18H-9.6Z"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="new-pickpocket" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M-6 -2H6C14 6 18 12 18 17C18 23 10 25 0 25C-10 25 -18 23 -18 17C-18 12 -14 6 -6 -2ZM-6 -2L-8 -6H8L6 -2M0 -6V-16C0 -24 10 -24 10 -17"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="new-smithing" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M-26 -4H22C22 0 14 4 8 4V14L14 24H-14L-8 14V4C-16 4 -22 0 -26 -4ZM-22 -26H-8V-12H-22ZM-8 -19H18"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="new-barter" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <path d="M64.0 33.2L64.0 87.1M50.8 87.1L77.2 87.1M37.6 42.0L90.4 42.0M37.6 42.0L29.9 62.9M37.6 42.0L45.3 62.9M29.9 62.9L30.0 64.2L30.5 65.8L31.3 67.3L32.2 68.3L33.2 69.2L34.7 70.0L36.3 70.5L37.6 70.6L39.0 70.5L40.6 70.0L42.0 69.2L43.1 68.3L43.9 67.3L44.7 65.8L45.2 64.2L45.3 62.9M98.1 62.9L90.4 42.0M82.7 62.9L90.4 42.0M82.7 62.9L82.8 64.2L83.3 65.8L84.1 67.3L84.9 68.3L86.0 69.2L87.4 70.0L89.0 70.5L90.4 70.6L91.7 70.5L93.3 70.0L94.8 69.2L95.8 68.3L96.7 67.3L97.5 65.8L98.0 64.2L98.1 62.9" stroke-width="3.6"/>
+    </g>
+  </symbol>
+  <symbol id="new-muffle" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <g transform="translate(64 64) scale(1.15)" stroke-width="3.1">
+        <path d="M0 -20.9C9.5 -20.9 11.4 -11.4 9.5 -3.8C7.6 1.9 5.7 5.7 5.7 9.5C5.7 17.1 3.8 20.9 0 20.9C-3.8 20.9 -5.7 17.1 -5.7 9.5C-5.7 5.7 -7.6 1.9 -9.5 -3.8C-11.4 -11.4 -9.5 -20.9 0 -20.9ZM-20 -20L20 20"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="new-waterbreathing" viewBox="0 0 128 128">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 64a58 58 0 1 0 116 0a58 58 0 1 0 -116 0Z" stroke-width="4.5"/>
+      <path d="M10 64a54 54 0 1 0 108 0a54 54 0 1 0 -108 0Z" stroke-width="4" stroke-dasharray="0.8 3.6" stroke-opacity="0.45"/>
+      <path d="M14 64a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z" stroke-width="1.6"/>
+      <path d="M64.0 43.1L62.5 43.3L60.6 43.8L59.0 44.7L57.8 45.7L56.8 46.9L55.9 48.5L55.3 50.4L55.2 51.9L55.3 53.4L55.9 55.3L56.8 57.0L57.8 58.1L59.0 59.1L60.6 60.0L62.5 60.6L64.0 60.7L65.5 60.6L67.4 60.0L69.0 59.1L70.2 58.1L71.2 57.0L72.1 55.3L72.7 53.4L72.8 51.9L72.7 50.4L72.1 48.5L71.2 46.9L70.2 45.7L69.0 44.7L67.4 43.8L65.5 43.3L64.0 43.1M50.8 32.7L50.1 32.7L49.3 33.0L48.6 33.4L48.1 33.8L47.7 34.3L47.3 35.1L47.0 35.9L47.0 36.5L47.0 37.2L47.3 38.0L47.7 38.7L48.1 39.2L48.6 39.7L49.3 40.1L50.1 40.3L50.8 40.4L51.5 40.3L52.3 40.1L53.0 39.7L53.5 39.2L54.0 38.7L54.4 38.0L54.6 37.2L54.7 36.5L54.6 35.9L54.4 35.1L54.0 34.3L53.5 33.8L53.0 33.4L52.3 33.0L51.5 32.7L50.8 32.7M76.1 33.8L75.0 33.9L74.0 34.2L73.1 34.8L72.4 35.4L71.9 36.1L71.4 37.0L71.2 37.9L71.1 38.7L71.2 39.6L71.4 40.4L71.9 41.4L72.4 42.1L73.1 42.6L74.0 43.2L75.0 43.6L76.1 43.7L76.9 43.6L77.8 43.4L78.7 42.9L79.6 42.2L80.3 41.4L80.7 40.4L81.0 39.6L81.0 38.7L81.0 37.9L80.7 37.0L80.3 36.1L79.7 35.4L79.1 34.8L78.2 34.2L77.2 33.9L76.1 33.8M36.5 72.8L38.0 71.8L41.4 69.2L42.9 68.2L44.4 67.6L45.9 67.3L47.4 67.6L49.3 68.5L50.8 69.5L54.1 72.1L56.3 73.6L60.7 77.0L62.2 77.9L63.6 78.3L64.4 78.3L65.1 78.1L66.2 77.7L66.9 77.3L68.4 76.2L71.7 73.6L73.9 72.1L78.0 69.0L79.9 67.9L81.4 67.4L82.9 67.4L83.6 67.6L84.7 68.0L86.6 69.2L90.0 71.8L91.5 72.8M36.5 84.9L38.0 83.9L41.4 81.3L42.9 80.3L44.4 79.6L45.9 79.4L47.4 79.6L49.3 80.6L50.8 81.6L54.1 84.1L56.3 85.6L60.7 89.1L62.2 89.9L63.6 90.4L64.4 90.4L65.1 90.2L66.2 89.8L66.9 89.4L68.4 88.3L71.7 85.6L73.9 84.1L78.0 81.0L79.9 79.9L81.4 79.5L82.9 79.5L83.6 79.6L84.7 80.1L86.6 81.3L90.0 83.9L91.5 84.9" stroke-width="3.6"/>
+    </g>
+  </symbol>
+</svg>
