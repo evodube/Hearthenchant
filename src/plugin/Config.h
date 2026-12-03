@@ -11,9 +11,28 @@ namespace Config
 {
 	// our own sounds that can be turned up or down one by one (the game's own enchanting sounds follow the sliders):
 	// their names and what the settings page calls them
-	inline constexpr const char* kSoundNames[] = { "bell", "hiss", "spill", "gem", "crack", "fire", "frost", "shock", "arcane" };
-	inline constexpr const char* kSoundLabels[] = { "The gems' and the tempering's bells", "The rune hissing hot", "The soul spilling off the line", "A gem turning",
-		"A layer cracking", "A layer set: fire", "A layer set: frost", "A layer set: shock", "A layer set: everything else" };
+	// Every sound the enchanting makes, each on its own level (1 as it comes, 0 off, 2 twice as loud), on top of the
+	// sliders for their kind. The name is the sound's in the bank without its take number (the game's own: g_ and its
+	// file's name); the group is where the settings page lists it: 0 the gems, 1 the pour, 2 the tempering, 3 the end,
+	// 4 the buttons. The test is what the settings page plays to try it (the bank's name, or the game's file).
+	inline constexpr const char* kSoundNames[] = { "gem", "bell", "g_mag_mysticism_soultrap_capture", "g_mag_rune_cast", "loop_soul", "g_ui_enchantrecharge", "spill",
+		"g_ui_alchemy_fail", "hiss", "chime", "fire", "frost", "shock", "arcane", "g_mag_enchantment_fire", "g_mag_enchantment_frost", "g_mag_enchantment_shock",
+		"g_mag_enchantment_other", "crack", "g_ui_enchanting_itemdestroy", "g_ui_enchanting_itemcreate", "ui_hover", "ui_select", "ui_deny" };
+	inline constexpr const char* kSoundLabels[] = { "A gem turning", "A gem's note (higher as more point true)", "The souls joining (all three true)",
+		"The rune awakening, and drawn", "The soul's hum", "A stroke finished", "The soul spilling off the line", "The soul running out", "The rune hissing hot",
+		"A layer's chime", "A layer set: fire", "A layer set: frost", "A layer set: shock", "A layer set: everything else", "The enchantment taking hold: fire",
+		"The enchantment taking hold: frost", "The enchantment taking hold: shock", "The enchantment taking hold: everything else", "A layer cracking",
+		"A layer cracking: the game's", "The item made", "A button under the pointer", "A button pressed", "A button that can't be pressed" };
+	inline constexpr int kSoundGroup[] = { 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 4, 4, 4 };
+	inline constexpr const char* kSoundTest[] = { "gem_0", "bell_0", "sound\\fx\\mag\\mysticism\\soultrap\\mag_mysticism_soultrap_capture.wav",
+		"sound\\fx\\mag\\rune\\mag_rune_cast.wav", "sound\\fx\\mag\\mysticism\\soultrap\\mag_mysticism_soultrap_active_lp.wav",
+		"sound\\fx\\ui\\enchanting\\ui_enchantrecharge_01.wav", "spill_0", "sound\\fx\\ui\\alchemy\\ui_alchemy_fail_01.wav", "hiss_1", "chime_0", "fire_0",
+		"frost_0", "shock_0", "arcane_0", "sound\\fx\\mag\\enchantedunsheathe\\mag_enchantment_fire_01.wav",
+		"sound\\fx\\mag\\enchantedunsheathe\\mag_enchantment_frost_01.wav", "sound\\fx\\mag\\enchantedunsheathe\\mag_enchantment_shock_01.wav",
+		"sound\\fx\\mag\\enchantedunsheathe\\mag_enchantment_other_01.wav", "crack_0", "sound\\fx\\ui\\enchanting\\ui_enchanting_itemdestroy_01.wav",
+		"sound\\fx\\ui\\enchanting\\ui_enchanting_itemcreate_01.wav", "ui_hover", "ui_select", "ui_deny" };
+	inline constexpr const char* kSoundGroups[] = { "The gems", "The pour", "The tempering", "The end", "Buttons" };
+	static_assert(std::size(kSoundNames) == std::size(kSoundLabels) && std::size(kSoundNames) == std::size(kSoundGroup) && std::size(kSoundNames) == std::size(kSoundTest));
 
 	struct Values
 	{

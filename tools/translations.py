@@ -24,9 +24,10 @@ for t in ("Flawed", "Plain", "Fine", "Superb", "Flawless", "Petty", "Lesser", "C
           "True", "Good", "Too soon", "Too hot", "Cracked", "Tempered true.", "Bound.", "Bound, unevenly."):
     add(t)
 cfg = (root / "src" / "plugin" / "Config.h").read_text(encoding="utf-8")
-block = re.search(r"kSoundLabels\[\]\s*=\s*\{(.*?)\};", cfg, re.S)
-for m in re.finditer(lit, block.group(1)):
-    add(m.group(1))
+for arr in ("kSoundLabels", "kSoundGroups"):
+    block = re.search(arr + r"\[\]\s*=\s*\{(.*?)\};", cfg, re.S)
+    for m in re.finditer(lit, block.group(1)):
+        add(m.group(1))
 
 head = """// Hearthenchant's words. To translate: copy this file to Hearthenchant_<LANGUAGE>.txt in the same folder (the game's
 // language as Skyrim.ini's sLanguage has it: KOREAN, FRENCH, GERMAN, RUSSIAN, CHINESE, JAPANESE, POLISH, SPANISH,

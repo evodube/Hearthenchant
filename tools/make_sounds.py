@@ -53,7 +53,9 @@ def thud():
         out.append(math.sin(ph) * g)
     return out
 
-write('bell_0', bell(440.0, 1.0))                     # played at the note's ratio to A, at the preview's volume
+b = bell(440.0, 0.5)                                  # played at the note's ratio to A, twice the preview's volume
+write('bell_0', b)                                    # the gems' notes
+write('chime_0', b)                                   # a tempering layer's (the same bell, a level of its own)
 for k, f in enumerate((2400, 3200, 3900)):            # the soul spilling off the line
     write('spill_%d' % k, noise(0.08, 0.18, 'bandpass', f, seed=k + 1))
 for k, f in enumerate((3000, 4000, 5000)):            # the rune hissing as it nears white heat

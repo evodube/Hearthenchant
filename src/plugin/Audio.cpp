@@ -209,7 +209,7 @@ namespace Audio
 		}
 		float LevelGroup(const std::string& a_name, const Config::Values& cfg)
 		{
-			if (a_name.rfind("ui_", 0) == 0 || a_name.rfind("bell", 0) == 0 || a_name.rfind("hiss", 0) == 0 || a_name.rfind("spill", 0) == 0 ||
+			if (a_name.rfind("ui_", 0) == 0 || a_name.rfind("bell", 0) == 0 || a_name.rfind("chime", 0) == 0 || a_name.rfind("hiss", 0) == 0 || a_name.rfind("spill", 0) == 0 ||
 				a_name.rfind("gem", 0) == 0 || a_name.rfind("crack", 0) == 0 || a_name.rfind("fire", 0) == 0 || a_name.rfind("frost", 0) == 0 ||
 				a_name.rfind("shock", 0) == 0 || a_name.rfind("arcane", 0) == 0) {
 				return cfg.effectsVolume;

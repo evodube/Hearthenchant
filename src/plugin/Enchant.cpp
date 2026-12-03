@@ -364,13 +364,14 @@ namespace Enchant
 			float       vol, pitch;
 		};
 		std::vector<Later> g_later;
-		void Bell(double a_f, double a_vol, double a_delay = 0.0)
+		// a bell at a note: the gems' ("bell_0") or a tempering layer's ("chime_0": the same bell, its own level)
+		void Bell(double a_f, double a_vol, double a_delay = 0.0, const char* a_name = "bell_0")
 		{
 			if (a_delay > 0) {
-				g_later.push_back({ g_clock + a_delay, "bell_0", static_cast<float>(a_vol * 2.0), static_cast<float>(a_f / 440.0) });
+				g_later.push_back({ g_clock + a_delay, a_name, static_cast<float>(a_vol * 2.0), static_cast<float>(a_f / 440.0) });
 				return;
 			}
-			Audio::Play({ "bell_0", static_cast<float>(a_vol * 2.0), static_cast<float>(a_f / 440.0) });
+			Audio::Play({ a_name, static_cast<float>(a_vol * 2.0), static_cast<float>(a_f / 440.0) });
 		}
 		const double kScale[9] = { 293.66, 349.23, 392, 440, 523.25, 587.33, 698.46, 783.99, 880 };
 		void         Rumble(float a_s, float a_w, float a_ms)
@@ -1770,7 +1771,7 @@ namespace Enchant
 						g_waves.push_back({ g_clock, q });
 						// the layer set: a spell's impact in the enchantment's element, rising a little with each layer
 						Audio::Play({ ElementTake(), static_cast<float>(0.35 + q * 0.45), static_cast<float>(0.85 + e.a * 0.08) });
-						Bell(kScale[std::min(8, 2 + e.a * 2)], 0.12 + q * 0.2);
+						Bell(kScale[std::min(8, 2 + e.a * 2)], 0.12 + q * 0.2, 0.0, "chime_0");
 						Burst(ToW(0, 0, ItemTop() + 1), q > 0.6 ? ec : C3{ 1, 0.7f, 0.4f }, static_cast<int>(std::round(10 + q * 30)), 30 + q * 20, 1);
 						Flash(Tr(e.word) + ".", 1);
 						Rumble(static_cast<float>(0.2 + q * 0.3), 0.5f, 160);

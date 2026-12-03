@@ -5,6 +5,8 @@
 #include "Menu.h"
 #include "Config.h"
 #include "Lang.h"
+#include "Audio.h"
+#include "GameSound.h"
 
 #define _SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING
 #include "SKSEMenuFramework.h"
@@ -82,13 +84,38 @@ namespace Menu
 			Changed(UI::SliderFloat(L("The soul's hum").c_str(), &v.ambience, 0.0f, 2.0f, "%.2f"));
 			Changed(UI::SliderFloat(L("Bells and clicks").c_str(), &v.effectsVolume, 0.0f, 2.0f, "%.2f"));
 			if (UI::CollapsingHeader(L("Each sound on its own").c_str())) {
-				Hint("1 is as it comes, 0 is off. On top of the sliders above.");
-				for (std::size_t k = 0; k < std::size(Config::kSoundNames); ++k) {
-					const std::string name = Config::kSoundNames[k];
-					float lv = v.soundLevels.count(name) ? v.soundLevels[name] : Config::Values::kSoundDefault;
-					if (UI::SliderFloat(L(Config::kSoundLabels[k]).c_str(), &lv, 0.0f, 2.0f, "%.2f")) {
-						v.soundLevels[name] = lv;
-						g_dirty = true;
+				Hint("Every sound the enchanting makes. 100% is as it comes, 0% off, 200% twice as loud; on top of the sliders above. Play tries it.");
+				if (UI::Button(L("All back to as they come").c_str())) {
+					v.soundLevels.clear();
+					g_dirty = true;
+				}
+				for (int g = 0; g < static_cast<int>(std::size(Config::kSoundGroups)); ++g) {
+					UI::SeparatorText(L(Config::kSoundGroups[g]).c_str());
+					for (std::size_t k = 0; k < std::size(Config::kSoundNames); ++k) {
+						if (Config::kSoundGroup[k] != g) {
+							continue;
+						}
+						const std::string name = Config::kSoundNames[k];
+						UI::PushID(static_cast<int>(k));
+						if (UI::Button(L("Play").c_str())) {
+							// tried on the main thread (the game's own are read from its archives there)
+							const std::string test = Config::kSoundTest[k];
+							SKSE::GetTaskInterface()->AddTask([test] {
+								Audio::Ready();
+								if (test.rfind("sound\\", 0) == 0) {
+									GameSound::Play(test.c_str(), 0.8f);
+								} else {
+									Audio::Play({ test, 0.8f, 1.0f });
+								}
+							});
+						}
+						UI::SameLine();
+						float pct = (v.soundLevels.count(name) ? v.soundLevels[name] : Config::Values::kSoundDefault) * 100.0f;
+						if (UI::SliderFloat(L(Config::kSoundLabels[k]).c_str(), &pct, 0.0f, 200.0f, "%.0f%%")) {
+							v.soundLevels[name] = pct / 100.0f;
+							g_dirty = true;
+						}
+						UI::PopID();
 					}
 				}
 			}
