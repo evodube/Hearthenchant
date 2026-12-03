@@ -14,6 +14,7 @@
 #include <dxgi.h>
 
 #include <algorithm>
+#include <cctype>
 #include <array>
 #include <set>
 #include <atomic>

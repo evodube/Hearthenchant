@@ -1478,6 +1478,14 @@ namespace Scene
 		}
 	}
 
+	// a weapon's blood splatter shapes, hidden in the mesh itself until it draws blood: they stay hidden
+	static bool BloodFx(const RE::NiAVObject* a_obj)
+	{
+		std::string n = a_obj->name.c_str() ? a_obj->name.c_str() : "";
+		std::transform(n.begin(), n.end(), n.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+		return n.find("blood") != std::string::npos;
+	}
+
 	void Unhide(Id a_id)
 	{
 		if (!Valid(a_id) || !g_props[a_id].node) {
@@ -1486,7 +1494,7 @@ namespace Scene
 		auto& p = g_props[a_id];
 		int   n = 0;
 		RE::BSVisit::TraverseScenegraphObjects(p.node.get(), [&](RE::NiAVObject* a_obj) {
-			if (a_obj && a_obj->GetFlags().any(RE::NiAVObject::Flag::kHidden)) {
+			if (a_obj && a_obj->GetFlags().any(RE::NiAVObject::Flag::kHidden) && !BloodFx(a_obj)) {
 				a_obj->SetAppCulled(false);
 				++n;
 			}

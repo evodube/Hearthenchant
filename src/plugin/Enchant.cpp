@@ -821,7 +821,10 @@ namespace Enchant
 				const Vec3   lo = P.itemLo, hi = P.itemHi;
 				const double ex = hi.x - lo.x, ey = hi.y - lo.y, ez = hi.z - lo.z;
 				Quat         q0{};
-				if (ex < ey && ex < ez) {
+				// only a weapon is turned flat: armor's and jewelry's ground models already rest as they fall (boots upright, a
+				// helmet on its rim), and turning those by their thinnest side laid boots on their side and a helmet on its back
+				if (!g_job.weapon) {
+				} else if (ex < ey && ex < ez) {
 					q0 = Quat::FromAxisAngle({ 0, 1, 0 }, kPi / 2);
 				} else if (ey < ex && ey < ez) {
 					q0 = Quat::FromAxisAngle({ 1, 0, 0 }, kPi / 2);
