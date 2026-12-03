@@ -271,6 +271,8 @@ namespace Enchant
 			bool                 weapon = true;
 			int                  jewel = 0;  // 1 a ring, 2 an amulet
 			bool                 shield = false;
+			bool                 body = false;  // a cuirass, robe or outfit
+			bool                 feet = false;
 			int                  gem = 3, skill = 2;
 			const EnchDef*       def = &kWeapon[0];
 			double               base = 0.0;  // its first effect's strength (magnitude, or duration if it has none)
@@ -540,6 +542,8 @@ namespace Enchant
 				using Slot = RE::BGSBipedObjectForm::BipedObjectSlot;
 				found.jewel = a->HasPartOf(Slot::kRing) ? 1 : a->HasPartOf(Slot::kAmulet) ? 2 : 0;
 				found.shield = a->HasPartOf(Slot::kShield);
+				found.body = a->HasPartOf(Slot::kBody);
+				found.feet = a->HasPartOf(Slot::kFeet);
 			}
 			spdlog::info("  {:08X} {}: model '{}'{}", found.obj->GetFormID(), found.weapon ? "weapon" : "armour", found.model,
 				found.jewel == 1 ? " (a ring)" : found.jewel == 2 ? " (an amulet)" : "");
@@ -821,9 +825,9 @@ namespace Enchant
 				const Vec3   lo = P.itemLo, hi = P.itemHi;
 				const double ex = hi.x - lo.x, ey = hi.y - lo.y, ez = hi.z - lo.z;
 				Quat         q0{};
-				// only a weapon is turned flat: armor's and jewelry's ground models already rest as they fall (boots upright, a
-				// helmet on its rim), and turning those by their thinnest side laid boots on their side and a helmet on its back
-				if (!g_job.weapon) {
+				// only weapons and boots are turned flat (boots lie on their side): other armor's and jewelry's ground models
+				// already rest as they fall, and turning those by their thinnest side laid a helmet on its back
+				if (!g_job.weapon && !g_job.feet) {
 				} else if (ex < ey && ex < ez) {
 					q0 = Quat::FromAxisAngle({ 0, 1, 0 }, kPi / 2);
 				} else if (ey < ex && ey < ez) {
@@ -843,6 +847,11 @@ namespace Enchant
 				Vec3 bl, bh;
 				box(q0, bl, bh);
 				P.itemRot = bh.y - bl.y > bh.x - bl.x ? -kPi / 2 : 0.0;
+				if (g_job.body) {
+					P.itemRot += kPi;  // (a cuirass or outfit lay with its neck toward you: turned the right way up)
+				} else if (g_job.jewel == 2) {
+					P.itemRot -= kPi / 2;  // an amulet lies as it hangs: the chain away, the pendant toward you
+				}
 				const Quat q = Quat::FromAxisAngle({ 0, 0, 1 }, P.itemRot) * q0;
 				box(q, bl, bh);
 				P.itemScale = std::min(1.0, 110.0 / std::max({ bh.x - bl.x, bh.y - bl.y, 1.0 }));
