@@ -1192,9 +1192,9 @@ namespace Enchant
 			}
 			for (const auto& d : g_dust) {
 				const Vec3   p{ d.x + std::sin(g_clock * 0.13 + d.s) * 8, d.y + std::cos(g_clock * 0.11 + d.s * 1.3) * 8, d.z + std::sin(g_clock * 0.07 + d.s * 2) * 10 };
-				const double near = std::max(0.0, 1 - std::min((p - Vec3{ -46, 24, 104 }).Length(), (p - Vec3{ 46, 24, 104 }).Length()) / 140);
-				if (near > 0.05) {
-					Sprite(p, d.r, { 1, 0.8f, 0.55f }, near * near * 0.45 * (0.6 + 0.4 * std::sin(g_clock * 1.7 + d.s)) * k);
+				const double nearK = std::max(0.0, 1 - std::min((p - Vec3{ -46, 24, 104 }).Length(), (p - Vec3{ 46, 24, 104 }).Length()) / 140);
+				if (nearK > 0.05) {
+					Sprite(p, d.r, { 1, 0.8f, 0.55f }, nearK * nearK * 0.45 * (0.6 + 0.4 * std::sin(g_clock * 1.7 + d.s)) * k);
 				}
 			}
 		}
