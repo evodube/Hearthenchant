@@ -796,26 +796,45 @@ namespace Enchant
 			double       thick = 2;
 			double       Rr = R;
 			if (P.itemFit) {
+				// laid flat: its thinnest side down (a weapon's own mesh may stand on its edge), then its long side across,
+				// as the preview's sword lies
 				const Vec3   lo = P.itemLo, hi = P.itemHi;
-				const double ex = hi.x - lo.x, ey = hi.y - lo.y;
-				P.itemRot = ey > ex ? -kPi / 2 : 0.0;  // its long side across, as the preview's sword lies
-				P.itemScale = std::min(1.0, 110.0 / std::max({ ex, ey, 1.0 }));
-				thick = (hi.z - lo.z) * P.itemScale;
-				if (Rr <= 0) {
-					Rr = Clamp(0.35 * std::max(ex, ey) * P.itemScale, 10, 24);
+				const double ex = hi.x - lo.x, ey = hi.y - lo.y, ez = hi.z - lo.z;
+				Quat         q0{};
+				if (ex < ey && ex < ez) {
+					q0 = Quat::FromAxisAngle({ 0, 1, 0 }, kPi / 2);
+				} else if (ey < ex && ey < ez) {
+					q0 = Quat::FromAxisAngle({ 1, 0, 0 }, kPi / 2);
 				}
-				const Quat   q = Quat::FromAxisAngle({ 0, 0, 1 }, P.itemRot);
-				const Vec3   c{ (lo.x + hi.x) / 2 * P.itemScale, (lo.y + hi.y) / 2 * P.itemScale, 0 };
-				Vec3         pos = Vec3{ kCenter.x, kCenter.y, 0 } - q.Rotate(c);
-				pos.z = kTableZ - lo.z * P.itemScale;
+				auto box = [&](const Quat& q, Vec3& bl, Vec3& bh) {
+					bl = { 1e9, 1e9, 1e9 }, bh = { -1e9, -1e9, -1e9 };
+					for (int c = 0; c < 8; ++c) {
+						const Vec3 w = q.Rotate({ (c & 1) ? hi.x : lo.x, (c & 2) ? hi.y : lo.y, (c & 4) ? hi.z : lo.z });
+						bl = { std::min(bl.x, w.x), std::min(bl.y, w.y), std::min(bl.z, w.z) };
+						bh = { std::max(bh.x, w.x), std::max(bh.y, w.y), std::max(bh.z, w.z) };
+					}
+				};
+				Vec3 bl, bh;
+				box(q0, bl, bh);
+				P.itemRot = bh.y - bl.y > bh.x - bl.x ? -kPi / 2 : 0.0;
+				const Quat q = Quat::FromAxisAngle({ 0, 0, 1 }, P.itemRot) * q0;
+				box(q, bl, bh);
+				P.itemScale = std::min(1.0, 110.0 / std::max({ bh.x - bl.x, bh.y - bl.y, 1.0 }));
+				thick = std::min((bh.z - bl.z) * P.itemScale, 6.0);  // (the rune lies just over it, close to the table)
+				if (Rr <= 0) {
+					Rr = Clamp(0.35 * std::max(bh.x - bl.x, bh.y - bl.y) * P.itemScale, 10, 24);
+				}
+				Vec3 pos{ kCenter.x - (bl.x + bh.x) / 2 * P.itemScale, kCenter.y - (bl.y + bh.y) / 2 * P.itemScale, kTableZ - bl.z * P.itemScale };
 				Scene::Place(P.item, pos, q, static_cast<float>(P.itemScale));
 				Scene::Hide(P.item, false);
+				spdlog::info("{} measures ({:.1f}, {:.1f}, {:.1f}) .. ({:.1f}, {:.1f}, {:.1f}): laid flat at scale {:.2f}, {:.1f} thick", g_job.name, lo.x, lo.y, lo.z, hi.x, hi.y, hi.z,
+					P.itemScale, (bh.z - bl.z) * P.itemScale);
 			}
 			if (Rr <= 0) {
 				Rr = 16;
 			}
 			g_lay.R = Rr;
-			g_lay.zr = kTableZ + thick + 0.8;
+			g_lay.zr = kTableZ + thick + 0.6;
 			g_lay.GR = std::max(Rr * 1.55, 36.0);
 			g_lay.gemZ = kTableZ + 7;  // just over the table, close to the bench
 			for (int i = 0; i < 3; ++i) {
