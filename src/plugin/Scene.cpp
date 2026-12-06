@@ -1005,11 +1005,18 @@ namespace Scene
 			g_placed = true;
 		}
 
+		// set when drawing the lab failed: it is closed on the next tick rather than drawn again every frame
+		bool g_drawFailed = false;
+
 		void SafeMenuDisplay()
 		{
+			if (g_drawFailed) {
+				return;
+			}
 			__try {
 				Overlay::OnMenuDisplay();
 			} __except (Overlay::SehFilter(GetExceptionInformation(), "MenuDisplay")) {
+				g_drawFailed = true;
 			}
 		}
 
@@ -1062,9 +1069,10 @@ namespace Scene
 				} __except (Overlay::SehFilter(GetExceptionInformation(), "Tick")) {
 					g_failed = true;
 				}
-				if (g_failed) {
+				if (g_failed || g_drawFailed) {
 					g_failed = false;
 					Enchant::Abort();
+					g_drawFailed = false;
 				}
 				RE::IMenu::AdvanceMovie(a_interval, a_currentTime);
 			}
