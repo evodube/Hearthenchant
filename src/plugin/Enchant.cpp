@@ -2707,7 +2707,14 @@ namespace Enchant
 
 	void Abort()
 	{
-		std::lock_guard lk(g_mtx);
+		// (called on the main thread after a caught crash: if the lock is somehow still held there, taking it again
+		// would throw and take the game down with it, so close anyway)
+		std::unique_lock lk(g_mtx, std::defer_lock);
+		try {
+			lk.lock();
+		} catch (const std::system_error&) {
+			spdlog::warn("The enchanter's lock was still held after a crash: closing it anyway");
+		}
 		spdlog::error("The enchanter hit a problem and was closed; the game's own enchantment is kept");
 		CloseWork();
 	}
