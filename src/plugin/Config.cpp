@@ -1,6 +1,7 @@
 // Hearthenchant - enchant by hand at Skyrim's arcane enchanter.
 // Copyright (C) 2026 evodube. GPL-3.0 (LICENSE.txt).
 #include "Config.h"
+#include "Ini.h"
 
 namespace Config
 {
@@ -8,13 +9,11 @@ namespace Config
 	{
 		Values      g_values;
 		std::set<std::string> g_tipsSeen;
-		const char* kPath = "Data\\SKSE\\Plugins\\Hearthenchant.ini";
+		Ini::File   g_ini{ "Hearthenchant.ini" };  // (read and written as a file: see Ini.h)
 
 		std::string Str(const char* a_section, const char* a_key, const char* a_def)
 		{
-			char buf[256]{};
-			::GetPrivateProfileStringA(a_section, a_key, a_def, buf, sizeof(buf), kPath);
-			std::string s = buf;
+			std::string s = g_ini.Get(a_section, a_key, a_def);
 			if (const auto c = s.find_first_of(";#"); c != std::string::npos) {
 				s.resize(c);
 			}
@@ -51,21 +50,26 @@ namespace Config
 	void MarkTipSeen(const char* a_name)
 	{
 		if (g_tipsSeen.insert(a_name).second) {
-			::WritePrivateProfileStringA("Tips", a_name, "1", kPath);
+			if (!g_ini.Set("Tips", a_name, "1")) {
+				spdlog::error("Could not save the tips seen: {}", g_ini.LastError());
+			}
 		}
 	}
 	void ResetTips()
 	{
 		g_tipsSeen.clear();
-		::WritePrivateProfileStringA("Tips", nullptr, nullptr, kPath);  // (the whole section)
+		if (!g_ini.RemoveSection("Tips")) {
+			spdlog::error("Could not reset the tips: {}", g_ini.LastError());
+		}
 	}
 	Values&       Edit() { return g_values; }
 
 	void Save()
 	{
 		const auto& v = g_values;
-		auto put = [](const char* a_section, const char* a_key, const std::string& a_value) {
-			::WritePrivateProfileStringA(a_section, a_key, a_value.c_str(), kPath);
+		std::vector<std::tuple<std::string, std::string, std::string>> puts;
+		auto put = [&puts](const char* a_section, const char* a_key, const std::string& a_value) {
+			puts.emplace_back(a_section, a_key, a_value);
 		};
 		auto f = [](float a_v) { return fmt::format("{:.2f}", a_v); };
 		auto b = [](bool a_v) { return std::string(a_v ? "1" : "0"); };
@@ -98,11 +102,21 @@ namespace Config
 		put("Look", "Dust", f(v.dust));
 		put("Look", "Zoom", f(v.zoom));
 		put("Debug", "LogInput", b(v.logInput));
-		spdlog::info("Settings saved");
+		const bool ok = g_ini.Change([&puts](Ini::File::Edit& a_e) {
+			for (const auto& [sec, key, val] : puts) {
+				a_e.Set(sec, key, val);
+			}
+		});
+		if (ok) {
+			spdlog::info("Settings saved to {}", g_ini.Path().string());
+		} else {
+			spdlog::error("Settings NOT saved: {}", g_ini.LastError());
+		}
 }
 
 	void Load()
 	{
+		g_ini.Load();
 		Values v;
 		v.enabled = Bool("General", "Enabled", v.enabled);
 		v.ask = Bool("General", "Ask", v.ask);
@@ -141,12 +155,9 @@ namespace Config
 		v.zoom = std::clamp(Float("Look", "Zoom", v.zoom), 0.5f, 2.0f);
 		{
 			g_tipsSeen.clear();
-			char buf[4096]{};
-			::GetPrivateProfileSectionA("Tips", buf, sizeof(buf), kPath);
-			for (const char* q = buf; *q; q += std::strlen(q) + 1) {
-				std::string kv = q;
-				if (const auto eq = kv.find('='); eq != std::string::npos && kv.substr(eq + 1) != "0") {
-					g_tipsSeen.insert(kv.substr(0, eq));
+			for (const auto& [key, val] : g_ini.Section("Tips")) {
+				if (val != "0") {
+					g_tipsSeen.insert(key);
 				}
 			}
 		}

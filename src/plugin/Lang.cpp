@@ -1,6 +1,7 @@
 // Hearthenchant - enchant by hand at Skyrim's arcane enchanter.
 // Copyright (C) 2026 evodube. GPL-3.0 (LICENSE.txt).
 #include "Lang.h"
+#include "Ini.h"
 
 namespace Lang
 {
@@ -31,9 +32,7 @@ namespace Lang
 		// The game's language: Hearthenchant.ini's [General] Language if set, else the game's own sLanguage
 		std::string GameLanguage()
 		{
-			char buf[64]{};
-			::GetPrivateProfileStringA("General", "Language", "", buf, sizeof(buf), "Data\\SKSE\\Plugins\\Hearthenchant.ini");
-			std::string s = buf;
+			std::string s = Ini::File("Hearthenchant.ini").Get("General", "Language", "");
 			if (const auto c = s.find_first_of(";#"); c != std::string::npos) {
 				s.resize(c);
 			}
