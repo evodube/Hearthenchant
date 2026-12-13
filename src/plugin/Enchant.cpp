@@ -1585,14 +1585,21 @@ namespace Enchant
 			if (!P.gemFit && P.gems[0] >= 0 && Scene::Bounds(P.gems[0], P.gemLo, P.gemHi)) {
 				P.gemFit = true;
 			}
-			// the enchanter: at the origin as its file has it (its root carries no transform of its own), so the candles'
-			// flame nodes, the orb and the table are where the mesh puts them; its size only logged
+			// the enchanter: where the game's own mesh sits at the origin, so its table top, candles and orb are where the
+			// lab puts the item, gems, flames and swirl. A replacer modelled elsewhere around its origin (a table set back
+			// or to one side) is moved to sit where the game's does: its footprint centred on the game's, its feet on the floor.
 			if (!P.benchFit && P.bench >= 0) {
 				Vec3 lo, hi;
 				if (Scene::Bounds(P.bench, lo, hi)) {
 					P.benchFit = true;
 					Scene::Hide(P.bench, false);
 					spdlog::info("The enchanter measures ({:.1f}, {:.1f}, {:.1f}) .. ({:.1f}, {:.1f}, {:.1f})", lo.x, lo.y, lo.z, hi.x, hi.y, hi.z);
+					// the game's enchantingworkbench01.nif: x -89 .. 89, y -64.5 .. 57.1, standing on z 0
+					const Vec3 shift{ 0.0 - (lo.x + hi.x) / 2, (-64.5 + 57.1) / 2 - (lo.y + hi.y) / 2, 0.0 - lo.z };
+					if (std::abs(shift.x) > 3 || std::abs(shift.y) > 3 || std::abs(shift.z) > 3) {
+						Scene::Place(P.bench, shift, Quat{}, 1.0f);
+						spdlog::info("  not where the game's own sits (a replacer?): moved by ({:.1f}, {:.1f}, {:.1f}) to line up with it", shift.x, shift.y, shift.z);
+					}
 				}
 			}
 			const C3 ec = ECol(), G = GCol();

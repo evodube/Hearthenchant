@@ -1898,8 +1898,13 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 				}
 			};
 			for (auto& it : a_frame.items) {
-				one(it.vb);
-				one(it.ib);
+				// (not the buffers of our own, made in code: they're filled in when drawn, from ones kept by key)
+				if (!it.dynVerts || it.dynVerts->empty()) {
+					one(it.vb);
+				}
+				if (!it.dynIdx || it.dynIdx->empty()) {
+					one(it.ib);
+				}
 				one(it.diffuse);
 				one(it.normal);
 				one(it.env);
