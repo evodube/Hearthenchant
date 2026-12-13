@@ -1885,12 +1885,43 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		}
 
 		std::chrono::steady_clock::time_point g_t0 = std::chrono::steady_clock::now();
+
+		// The frame holds a reference of its own on every buffer and texture it names, from when it's handed over until
+		// the next one replaces it: they're the game's (a mesh's, a texture's) or a prop's, and a prop removed or a
+		// texture swapped before the frame is drawn (the lab closing, a prop replaced) would otherwise leave it
+		// pointing at freed ones, which the graphics driver then reads on its own thread and crashes.
+		void Hold(Frame& a_frame, bool a_take)
+		{
+			const auto one = [a_take](IUnknown* a_p) {
+				if (a_p) {
+					a_take ? a_p->AddRef() : a_p->Release();
+				}
+			};
+			for (auto& it : a_frame.items) {
+				one(it.vb);
+				one(it.ib);
+				one(it.diffuse);
+				one(it.normal);
+				one(it.env);
+				one(it.envMask);
+				one(it.fleshTex);
+			}
+			for (auto* t : a_frame.fxTex) {
+				one(t);
+			}
+		}
 	}
 
 	void Submit(Frame&& a_frame)
 	{
-		std::lock_guard lk(g_mtx);
-		g_frame = std::move(a_frame);
+		Hold(a_frame, true);
+		Frame old;
+		{
+			std::lock_guard lk(g_mtx);
+			old = std::move(g_frame);
+			g_frame = std::move(a_frame);
+		}
+		Hold(old, false);
 	}
 
 	void Prewarm()
@@ -1915,8 +1946,13 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 
 	void Clear()
 	{
-		std::lock_guard lk(g_mtx);
-		g_frame = Frame{};
+		Frame old;
+		{
+			std::lock_guard lk(g_mtx);
+			old = std::move(g_frame);
+			g_frame = Frame{};
+		}
+		Hold(old, false);
 	}
 
 	void RequestAverage(ID3D11ShaderResourceView* a_tex)
