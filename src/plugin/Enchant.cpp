@@ -339,6 +339,8 @@ namespace Enchant
 		{
 			Scene::Id bench = -1, item = -1, gems[3]{ -1, -1, -1 };
 			bool      itemFit = false, gemFit = false, benchFit = false;
+			bool      wicksFit = false;
+			Vec3      benchShift{};
 			Vec3      itemLo, itemHi, gemLo, gemHi;
 			double    itemScale = 1, itemRot = 0;
 		} P;
@@ -1646,8 +1648,31 @@ namespace Enchant
 					for (const auto& f : g_flames) {
 						spdlog::info("    flame at ({:.1f}, {:.1f}, {:.1f})", f.x, f.y, f.z);
 					}
-					for (const auto& b : Scene::ShapeBoxes(P.bench)) {  // (where its parts sit: a replacer's candles found by eye)
+					for (const auto& b : Scene::ShapeBoxes(P.bench)) {  // (where its parts sit)
 						spdlog::info("    part '{}': ({:.1f}, {:.1f}, {:.1f}) .. ({:.1f}, {:.1f}, {:.1f})", b.name, b.lo.x, b.lo.y, b.lo.z, b.hi.x, b.hi.y, b.hi.z);
+					}
+					P.benchShift = shift;
+				}
+			}
+			// a replacer with fewer flame points than candles (its candles modelled without the game's AddOnNodes): the
+			// flames on the candles' own tops, found from its wax and candle shapes
+			if (P.benchFit && !P.wicksFit && P.bench >= 0) {
+				std::vector<Vec3> tops;
+				const int         st = Scene::CandleTops(P.bench, tops);
+				if (st != 0) {
+					P.wicksFit = true;
+					const auto nodes = Scene::NodesStartingWith(P.bench, "AddOnNode").size();
+					if (st == 2 && tops.size() >= 2 && tops.size() > nodes) {
+						g_flames.clear();
+						for (const auto& t : tops) {
+							g_flames.push_back({ t.x + P.benchShift.x, t.y + P.benchShift.y, t.z + 0.6 + P.benchShift.z });  // (up off the rim onto the wick)
+						}
+						spdlog::info("  its candles have {} flame point(s) for {} candle(s): the flames put on the candles' tops instead", nodes, tops.size());
+						for (const auto& f : g_flames) {
+							spdlog::info("    flame at ({:.1f}, {:.1f}, {:.1f})", f.x, f.y, f.z);
+						}
+					} else if (st == 2) {
+						spdlog::info("  its candle shapes: {} top(s) found, its {} flame point(s) kept", tops.size(), nodes);
 					}
 				}
 			}

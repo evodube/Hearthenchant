@@ -77,6 +77,7 @@ namespace Scene
 	};
 	std::vector<ShapeBox> ShapeBoxes(Id a_id);
 	bool TopPoint(Id a_id, hb::Vec3& a_out);
+	int CandleTops(Id a_id, std::vector<hb::Vec3>& a_out);  // its candles' tops, from its wax or candle shapes (own space): 0 not yet, 2 known, 3 none
 	std::vector<hb::Vec3> NodesStartingWith(Id a_id, const char* a_prefix);  // every node so named, its place in its own space (the candles' AddOnNodes)
 	bool NodeAt(Id a_id, const char* a_name, hb::Vec3& a_out);  // a node's place in its own space (a candle's AddOnNode: its flame)  // its highest point (in its own space: a candle's wick), once the card's said  // each drawn part's box, once it's measured (else none)
 	// Draws only one part of a mesh split by its pieces: 1 the bowl, 2 the pestle (the game's mortar and pestle as one

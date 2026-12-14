@@ -38,6 +38,9 @@ namespace Scene
 			int                      topState = 0;  // its highest point: 0 not asked, 1 asked, 2 known, 3 never came
 			hb::Vec3                 top;
 			int                      topTries = 0;
+			int                      wickState = 0;  // its candles' tops: 0 not yet, 2 known, 3 never came
+			int                      wickTries = 0;
+			std::vector<hb::Vec3>    wicks;
 			std::vector<std::string> keepShapes;  // (when set: only the shapes whose names hold one of these)
 			// One part of a mesh split by its pieces (1 the bowl, 2 the pestle; 0 the whole): our own index buffers
 			// for each shape, holding only that part's triangles
@@ -1440,6 +1443,199 @@ namespace Scene
 		p.topState = 2;
 		a_out = p.top;
 		return true;
+	}
+
+	// The tops of a mesh's candles, found from its shapes named for wax or candles: each candle is a piece of mesh of
+	// its own (its triangles joined, seams welded), taller than it is wide; its wick the middle of its topmost ring.
+	// Candles moulded into one piece with their puddle are found as the high points of that piece instead.
+	int CandleTops(Id a_id, std::vector<hb::Vec3>& a_out)
+	{
+		if (!Valid(a_id) || !g_props[a_id].node) {
+			return 3;
+		}
+		auto& p = g_props[a_id];
+		if (p.wickState >= 2) {
+			a_out = p.wicks;
+			return p.wickState;
+		}
+		struct Piece
+		{
+			std::vector<float> v;  // x y z, in the prop's space
+		};
+		std::vector<Piece> pieces;
+		bool               ready = true, any = false;
+		RE::BSVisit::TraverseScenegraphGeometries(p.node.get(), [&](RE::BSGeometry* a_geo) {
+			std::string nm = a_geo && a_geo->name.c_str() ? a_geo->name.c_str() : "";
+			std::transform(nm.begin(), nm.end(), nm.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+			if (nm.find("wax") == std::string::npos && nm.find("candle") == std::string::npos) {
+				return RE::BSVisit::BSVisitControl::kContinue;
+			}
+			Buffers bufs;
+			if (LeftOut(p, a_geo) || !BuffersOf(a_geo, bufs) || !Visible(a_geo, p.node.get())) {
+				return RE::BSVisit::BSVisitControl::kContinue;
+			}
+			any = true;
+			const auto id = (reinterpret_cast<std::uint64_t>(bufs.vb) ^ (static_cast<std::uint64_t>(bufs.vertexCount) << 48) ^ (bufs.desc * 0x9E3779B97F4A7C15ull)) + 0x5157;
+			std::vector<float>         pos;
+			std::vector<std::uint16_t> idx;
+			if (!Render3D::GeometryResult(id, pos, idx)) {
+				Render3D::RequestGeometry(id, bufs.vb, bufs.ib, bufs.desc, bufs.vertexCount, bufs.indexCount, bufs.rawV, bufs.rawI);
+				ready = false;
+				return RE::BSVisit::BSVisitControl::kContinue;
+			}
+			float rot[9], tr[3], sc;
+			Relative(p.node->world, a_geo->world, rot, tr, sc);
+			const std::size_t nv = pos.size() / 3;
+			std::vector<float> w(nv * 3);
+			for (std::size_t k = 0; k < nv; ++k) {
+				for (int i = 0; i < 3; ++i) {
+					w[k * 3 + i] = (rot[i * 3] * pos[k * 3] + rot[i * 3 + 1] * pos[k * 3 + 1] + rot[i * 3 + 2] * pos[k * 3 + 2]) * sc + tr[i];
+				}
+			}
+			// weld the seams (the same spot split for its texture), then join along the triangles
+			std::vector<std::uint32_t> up(nv);
+			for (std::uint32_t k = 0; k < nv; ++k) {
+				up[k] = k;
+			}
+			std::function<std::uint32_t(std::uint32_t)> root = [&](std::uint32_t a) {
+				while (up[a] != a) {
+					up[a] = up[up[a]];
+					a = up[a];
+				}
+				return a;
+			};
+			auto join = [&](std::uint32_t a, std::uint32_t b) {
+				a = root(a);
+				b = root(b);
+				if (a != b) {
+					up[a] = b;
+				}
+			};
+			std::map<std::tuple<int, int, int>, std::uint32_t> at;
+			for (std::uint32_t k = 0; k < nv; ++k) {
+				const auto key = std::make_tuple(static_cast<int>(std::lround(w[k * 3] * 20)), static_cast<int>(std::lround(w[k * 3 + 1] * 20)), static_cast<int>(std::lround(w[k * 3 + 2] * 20)));
+				auto [it, fresh] = at.emplace(key, k);
+				if (!fresh) {
+					join(k, it->second);
+				}
+			}
+			for (std::size_t t = 0; t + 2 < idx.size(); t += 3) {
+				if (idx[t] < nv && idx[t + 1] < nv && idx[t + 2] < nv) {
+					join(idx[t], idx[t + 1]);
+					join(idx[t], idx[t + 2]);
+				}
+			}
+			std::map<std::uint32_t, std::size_t> which;
+			for (std::uint32_t k = 0; k < nv; ++k) {
+				auto [it, fresh] = which.emplace(root(k), pieces.size());
+				if (fresh) {
+					pieces.emplace_back();
+				}
+				auto& v = pieces[it->second].v;
+				v.insert(v.end(), { w[k * 3], w[k * 3 + 1], w[k * 3 + 2] });
+			}
+			return RE::BSVisit::BSVisitControl::kContinue;
+		});
+		if (!any) {
+			p.wickState = 3;
+			return 3;
+		}
+		if (!ready) {
+			if (++p.wickTries > 120) {
+				p.wickState = 3;
+				return 3;
+			}
+			return 0;
+		}
+		std::vector<hb::Vec3> tops;
+		auto ringMiddle = [](const std::vector<float>& v, float a_cut, float a_top) {
+			double sx = 0, sy = 0;
+			int    n = 0;
+			for (std::size_t k = 0; k + 2 < v.size(); k += 3) {
+				if (v[k + 2] >= a_cut) {
+					sx += v[k];
+					sy += v[k + 1];
+					++n;
+				}
+			}
+			return hb::Vec3{ sx / (std::max)(1, n), sy / (std::max)(1, n), a_top };
+		};
+		for (const auto& pc : pieces) {
+			float lo[3] = { 1e9f, 1e9f, 1e9f }, hi[3] = { -1e9f, -1e9f, -1e9f };
+			for (std::size_t k = 0; k + 2 < pc.v.size(); k += 3) {
+				for (int i = 0; i < 3; ++i) {
+					lo[i] = (std::min)(lo[i], pc.v[k + i]);
+					hi[i] = (std::max)(hi[i], pc.v[k + i]);
+				}
+			}
+			const float h = hi[2] - lo[2], wd = (std::max)(hi[0] - lo[0], hi[1] - lo[1]);
+			if (pc.v.size() < 9 || h < 0.8f) {
+				continue;  // a drip, a flat puddle
+			}
+			if (wd <= 14 && h >= wd * 0.35f) {  // one candle
+				tops.push_back(ringMiddle(pc.v, hi[2] - (std::max)(0.3f, h * 0.06f), hi[2]));
+				continue;
+			}
+			// several candles in one piece: its high points, a cell's height the highest of none higher near it
+			std::map<std::pair<int, int>, float> cell;
+			for (std::size_t k = 0; k + 2 < pc.v.size(); k += 3) {
+				const auto key = std::make_pair(static_cast<int>(std::floor(pc.v[k])), static_cast<int>(std::floor(pc.v[k + 1])));
+				auto [it, fresh] = cell.emplace(key, pc.v[k + 2]);
+				if (!fresh) {
+					it->second = (std::max)(it->second, pc.v[k + 2]);
+				}
+			}
+			for (const auto& [c, z] : cell) {
+				if (z < lo[2] + (std::max)(2.0f, h * 0.3f)) {
+					continue;
+				}
+				bool  peak = true;
+				float low = z;  // (a flat top, a holder's rim, isn't a candle: one stands up out of what's round it)
+				for (int dx = -4; dx <= 4 && peak; ++dx) {
+					for (int dy = -4; dy <= 4 && peak; ++dy) {
+						if ((dx || dy) && dx * dx + dy * dy <= 16) {
+							auto o = cell.find({ c.first + dx, c.second + dy });
+							if (o != cell.end()) {
+								low = (std::min)(low, o->second);
+								if (o->second > z || (o->second == z && std::make_pair(c.first + dx, c.second + dy) < c)) {
+									peak = false;
+								}
+							}
+						}
+					}
+				}
+				if (peak && low < z - 1.0f) {
+					// the ring round this top, from the points near it
+					std::vector<float> near;
+					for (std::size_t k = 0; k + 2 < pc.v.size(); k += 3) {
+						const float ex = pc.v[k] - (c.first + 0.5f), ey = pc.v[k + 1] - (c.second + 0.5f);
+						if (ex * ex + ey * ey <= 9) {
+							near.insert(near.end(), { pc.v[k], pc.v[k + 1], pc.v[k + 2] });
+						}
+					}
+					tops.push_back(ringMiddle(near, z - 0.3f, z));
+				}
+			}
+		}
+		// one flame to a candle: a wick or rim found twice (the wick its own piece) kept as the higher
+		std::vector<hb::Vec3> out;
+		std::sort(tops.begin(), tops.end(), [](const hb::Vec3& a, const hb::Vec3& b) { return a.z > b.z; });
+		for (const auto& t : tops) {
+			bool dup = false;
+			for (const auto& o : out) {
+				if ((t.x - o.x) * (t.x - o.x) + (t.y - o.y) * (t.y - o.y) < 2.5 * 2.5) {
+					dup = true;
+					break;
+				}
+			}
+			if (!dup && out.size() < 24) {
+				out.push_back(t);
+			}
+		}
+		p.wicks = out;
+		p.wickState = 2;
+		a_out = out;
+		return 2;
 	}
 
 	std::vector<hb::Vec3> NodesStartingWith(Id a_id, const char* a_prefix)
