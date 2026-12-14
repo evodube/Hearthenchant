@@ -2277,37 +2277,49 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		{
 			ID3D11Buffer* vb = nullptr;
 			ID3D11Buffer* ib = nullptr;
-			UINT          vcap = 0, icap = 0;
+			UINT          vcap = 0, icap = 0;          // the bytes each holds
+			std::uint64_t vhash = 0, ihash = 0;        // and what they were
 		};
 		std::unordered_map<std::uint64_t, DynBuf> g_dyn;
 
-		bool Fill(ID3D11Device* a_dev, ID3D11DeviceContext* c, ID3D11Buffer*& a_buf, UINT& a_cap, const void* a_data, UINT a_bytes, UINT a_bind)
+		std::uint64_t Fnv(const void* a_data, std::size_t a_n)
+		{
+			std::uint64_t h = 1469598103934665603ull;
+			const auto*   p = static_cast<const std::uint8_t*>(a_data);
+			for (std::size_t k = 0; k < a_n; ++k) {
+				h = (h ^ p[k]) * 1099511628211ull;
+			}
+			return h;
+		}
+
+		// Our own mesh data into a buffer of its own: made with the data in it (a plain buffer the card keeps), and made
+		// again only when the data changes. (It was a CPU-writable buffer mapped and written every frame, which some
+		// setups' graphics drivers fault on: the room went missing on them.)
+		bool Fill(ID3D11Device* a_dev, ID3D11DeviceContext*, ID3D11Buffer*& a_buf, UINT& a_cap, std::uint64_t& a_hash, const void* a_data, UINT a_bytes, UINT a_bind)
 		{
 			if (a_bytes == 0) {
 				return false;
 			}
-			if (!a_buf || a_cap < a_bytes) {
-				if (a_buf) {
-					a_buf->Release();
-					a_buf = nullptr;
-				}
-				D3D11_BUFFER_DESC bd{};
-				bd.ByteWidth = (a_bytes + 4095) & ~4095u;
-				bd.Usage = D3D11_USAGE_DYNAMIC;
-				bd.BindFlags = a_bind;
-				bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-				if (FAILED(a_dev->CreateBuffer(&bd, nullptr, &a_buf)) || !a_buf) {
-					a_cap = 0;
-					return false;
-				}
-				a_cap = bd.ByteWidth;
+			const auto h = Fnv(a_data, a_bytes);
+			if (a_buf && a_cap == a_bytes && a_hash == h) {
+				return true;
 			}
-			D3D11_MAPPED_SUBRESOURCE m{};
-			if (FAILED(c->Map(a_buf, 0, D3D11_MAP_WRITE_DISCARD, 0, &m))) {
+			if (a_buf) {
+				a_buf->Release();  // (one still bound for a frame in flight is kept by the card until it's done)
+				a_buf = nullptr;
+			}
+			D3D11_BUFFER_DESC bd{};
+			bd.ByteWidth = a_bytes;
+			bd.Usage = D3D11_USAGE_DEFAULT;
+			bd.BindFlags = a_bind;
+			D3D11_SUBRESOURCE_DATA init{ a_data, 0, 0 };
+			if (FAILED(a_dev->CreateBuffer(&bd, &init, &a_buf)) || !a_buf) {
+				a_buf = nullptr;
+				a_cap = 0;
 				return false;
 			}
-			std::memcpy(m.pData, a_data, a_bytes);
-			c->Unmap(a_buf, 0);
+			a_cap = a_bytes;
+			a_hash = h;
 			return true;
 		}
 
@@ -2317,9 +2329,9 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 				return;
 			}
 			auto& d = g_dyn[a_it.dynKey];
-			a_it.vb = Fill(a_dev, c, d.vb, d.vcap, a_it.dynVerts->data(), static_cast<UINT>(a_it.dynVerts->size()), D3D11_BIND_VERTEX_BUFFER) ? d.vb : nullptr;
+			a_it.vb = Fill(a_dev, c, d.vb, d.vcap, d.vhash, a_it.dynVerts->data(), static_cast<UINT>(a_it.dynVerts->size()), D3D11_BIND_VERTEX_BUFFER) ? d.vb : nullptr;
 			if (a_it.dynIdx && !a_it.dynIdx->empty()) {
-				a_it.ib = Fill(a_dev, c, d.ib, d.icap, a_it.dynIdx->data(), static_cast<UINT>(a_it.dynIdx->size() * 2), D3D11_BIND_INDEX_BUFFER) ? d.ib : nullptr;
+				a_it.ib = Fill(a_dev, c, d.ib, d.icap, d.ihash, a_it.dynIdx->data(), static_cast<UINT>(a_it.dynIdx->size() * 2), D3D11_BIND_INDEX_BUFFER) ? d.ib : nullptr;
 				a_it.indexCount = static_cast<std::uint32_t>(a_it.dynIdx->size());
 			}
 			a_it.dynVerts.reset();  // (sent: the next frame brings its own)
@@ -2332,7 +2344,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		// Our own meshes (the room's walls and floor, the lab's made-up pieces) sent to the card, a fault there caught:
 		// some setups' graphics drivers fault on it. Then they're left out for the rest of the session (logged once)
 		// and the lab is drawn without them, rather than closed.
-		bool g_ownBroken = false;
+		std::set<std::uint64_t> g_ownBroken;  // (by mesh: one failing leaves the others drawn)
 		bool TryUploadOwn(ID3D11Device* a_dev, ID3D11DeviceContext* c, Item* a_it)
 		{
 			__try {
@@ -2400,11 +2412,12 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 				continue;
 			}
 			g_bcItem = &it.name;
-			if (!g_ownBroken && !TryUploadOwn(a_dev, c, &it)) {
-				g_ownBroken = true;
-				spdlog::warn("The graphics driver faulted taking the lab's own meshes ({}): the room is left out from now on", it.name.empty() ? "a mesh" : it.name);
+			const bool bad = g_ownBroken.contains(it.dynKey);
+			if (!bad && !TryUploadOwn(a_dev, c, &it)) {
+				g_ownBroken.insert(it.dynKey);
+				spdlog::warn("The graphics driver faulted taking one of the lab's own meshes ({}): left out from now on", it.name.empty() ? "a mesh" : it.name);
 			}
-			if (g_ownBroken) {
+			if (g_ownBroken.contains(it.dynKey)) {
 				it.vb = it.ib = nullptr;  // (not drawn)
 				it.dynVerts.reset(), it.dynIdx.reset();
 			}
