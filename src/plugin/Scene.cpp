@@ -1623,7 +1623,13 @@ namespace Scene
 			if (pc.v.size() < 9 || h < 0.8f) {
 				continue;  // a drip, a flat puddle
 			}
-			if (!pc.named) {  // (a shape standing in the wax: only a candle on its own, its foot in the wax)
+			if (!pc.named) {  // (a shape standing in the wax: only a wick, or a candle on its own with its foot in the wax)
+				if (wd <= 1.5f && h >= 0.4f && h <= 4 && h >= wd) {
+					// a wick (Ruins Clutter Improved's: its candles one piece with their ridge, each wick its own): the
+					// flame from just under its tip
+					bodyTops.push_back({ (lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0, hi[2] - 0.6 });
+					continue;
+				}
 				if (wd <= 10 && h >= 2 && h >= wd * 0.6f) {
 					const float cx = (lo[0] + hi[0]) / 2, cy = (lo[1] + hi[1]) / 2;
 					bool        inWax = false;
@@ -1683,12 +1689,16 @@ namespace Scene
 			}
 		}
 		spdlog::info("  candle tops: {} from the wax, {} from candles standing in it", tops.size(), bodyTops.size());
-		if (bodyTops.size() >= 2) {
+		const bool onCandles = bodyTops.size() >= 2;
+		if (onCandles) {
 			tops = bodyTops;  // the candles themselves, rather than the wax's high points round them
 		}
 		// A replacer's wax may be only the drips and puddle, its candles another shape standing in it: each top is
 		// followed up whatever stands on it, without a gap, to the candle's own top
 		for (auto& t : tops) {
+			if (onCandles) {
+				break;  // (already on the candles' own tops)
+			}
 			std::vector<std::array<float, 3>> col;
 			for (std::size_t k = 0; k + 2 < others.size(); k += 3) {
 				const double ex = others[k] - t.x, ey = others[k + 1] - t.y;
