@@ -1042,6 +1042,33 @@ namespace Enchant
 				hn::kQualities[g_card.qi].name, s.rune, s.steady, s.purity, s.binding, s.drawn, g_card.left);
 		}
 
+		// the experience for finishing by hand: a share more Enchanting on top of the game's own (it counts one use of
+		// the skill for each item enchanted: the same, scaled), and character level experience by how well it went
+		void AwardXp()
+		{
+			auto* pc = RE::PlayerCharacter::GetSingleton();
+			if (!pc) {
+				return;
+			}
+			const auto& c = Config::Get();
+			if (const float use = c.xpBonus / 100.0f; use > 0.0f) {
+				pc->AddSkillExperience(RE::ActorValue::kEnchanting, use);
+				spdlog::info("Enchanting experience: {:.0f}% more of an enchantment's", c.xpBonus);
+			}
+			const float points = c.levelXp * static_cast<float>(std::clamp(g_card.qi, 0, 4)) / 4.0f;
+			auto*       skills = pc->GetInfoRuntimeData().skills;
+			if (points <= 0.0f || !skills || !skills->data) {
+				return;
+			}
+			auto&      d = *skills->data;
+			const bool could = d.xp >= d.levelThreshold;
+			d.xp += points;
+			spdlog::info("Level experience: +{:.1f} ({:.0f} of {:.0f})", points, d.xp, d.levelThreshold);
+			if (!could && d.xp >= d.levelThreshold) {
+				RE::SendHUDMessage::ShowHUDMessage(Tr("You can level up.").c_str());
+			}
+		}
+
 		// the enchantment made again at its new strength (a created enchantment may be shared: a new one, not that one
 		// changed), and the weapon's charge
 		void Apply()
@@ -1091,6 +1118,7 @@ namespace Enchant
 				}
 			}
 			Snapshot();
+			AwardXp();
 			spdlog::info("{}: {} -> {} ({}){}", g_job.name, v0, v1, hn::kQualities[g_card.qi].name, g_job.weapon ? fmt::format(", charge {} -> {}", g_job.charge, ch) : "");
 		}
 
