@@ -1643,6 +1643,12 @@ namespace Enchant
 						g_flames.push_back({ n.x + shift.x, n.y + shift.y, n.z + shift.z });
 					}
 					spdlog::info("  its candles: {} flame(s){}", g_flames.size(), g_flames.empty() ? " in the mesh, so the game's own enchanter's are used" : "");
+					for (const auto& f : g_flames) {
+						spdlog::info("    flame at ({:.1f}, {:.1f}, {:.1f})", f.x, f.y, f.z);
+					}
+					for (const auto& b : Scene::ShapeBoxes(P.bench)) {  // (where its parts sit: a replacer's candles found by eye)
+						spdlog::info("    part '{}': ({:.1f}, {:.1f}, {:.1f}) .. ({:.1f}, {:.1f}, {:.1f})", b.name, b.lo.x, b.lo.y, b.lo.z, b.hi.x, b.hi.y, b.hi.z);
+					}
 				}
 			}
 			const C3 ec = ECol(), G = GCol();

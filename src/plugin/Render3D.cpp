@@ -1978,10 +1978,12 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 			};
 			if (a_take) {
 				for (auto& it : a_frame.items) {
-					if (!it.dynVerts || it.dynVerts->empty()) {
+					it.heldVb = !it.dynVerts || it.dynVerts->empty();
+					it.heldIb = !it.dynIdx || it.dynIdx->empty();
+					if (it.heldVb) {
 						Check(it.vb, it.name, "vertex buffer", D3D11_BIND_VERTEX_BUFFER);
 					}
-					if (!it.dynIdx || it.dynIdx->empty()) {
+					if (it.heldIb) {
 						Check(it.ib, it.name, "index buffer", D3D11_BIND_INDEX_BUFFER);
 					}
 					Check(it.diffuse, it.name, "texture");
@@ -1996,11 +1998,13 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 				return;
 			}
 			for (auto& it : a_frame.items) {
-				// (not the buffers of our own, made in code: they're filled in when drawn, from ones kept by key)
-				if (!it.dynVerts || it.dynVerts->empty()) {
+				// (not the buffers of our own, made in code: they're filled in when drawn, from ones kept by key. Decided
+				// when taken: sending them empties dynVerts, and judging by it here let go of the room's buffers every
+				// frame, freeing them while still in use, which crashed the graphics driver)
+				if (it.heldVb) {
 					one(it.vb);
 				}
-				if (!it.dynIdx || it.dynIdx->empty()) {
+				if (it.heldIb) {
 					one(it.ib);
 				}
 				one(it.diffuse);

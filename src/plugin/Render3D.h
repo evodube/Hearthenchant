@@ -76,6 +76,9 @@ namespace Render3D
 		std::shared_ptr<const std::vector<std::uint8_t>>  dynVerts;
 		std::shared_ptr<const std::vector<std::uint16_t>> dynIdx;
 		std::uint64_t                                     dynKey = 0;
+		// (set when the frame takes its references: whether vb/ib are the game's, held by the frame, or ours, filled
+		// in when drawn and not the frame's to let go. Fixed then: dynVerts and dynIdx are emptied once sent.)
+		bool heldVb = false, heldIb = false;
 	};
 
 	// The vertex layout of the meshes made in code: position (4 floats), uv (2 halves), normal and tangent (4 bytes
