@@ -82,6 +82,8 @@ namespace Config
 		put("Rewards", "Superb", f(v.superb));
 		put("Rewards", "Flawless", f(v.flawless));
 		put("Rewards", "ChargeFromSoul", b(v.chargeFromSoul));
+		put("Rewards", "XpBonus", f(v.xpBonus));
+		put("Rewards", "LevelXp", f(v.levelXp));
 		put("Play", "LineWidth", f(v.lineWidth));
 		put("Play", "MouseSpeed", f(v.mouseSpeed));
 		put("Play", "StickSpeed", f(v.stickSpeed));
@@ -127,6 +129,8 @@ namespace Config
 		v.superb = std::clamp(Float("Rewards", "Superb", v.superb), 0.0f, 100.0f);
 		v.flawless = std::clamp(Float("Rewards", "Flawless", v.flawless), 0.0f, 100.0f);
 		v.chargeFromSoul = Bool("Rewards", "ChargeFromSoul", v.chargeFromSoul);
+		v.xpBonus = std::clamp(Float("Rewards", "XpBonus", v.xpBonus), 0.0f, 200.0f);
+		v.levelXp = std::clamp(Float("Rewards", "LevelXp", v.levelXp), 0.0f, 100.0f);
 		v.lineWidth = std::clamp(Float("Play", "LineWidth", v.lineWidth), 0.5f, 2.0f);
 		v.mouseSpeed = std::clamp(Float("Play", "MouseSpeed", v.mouseSpeed), 0.1f, 5.0f);
 		v.stickSpeed = std::clamp(Float("Play", "StickSpeed", v.stickSpeed), 0.2f, 3.0f);

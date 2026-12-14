@@ -47,6 +47,8 @@ namespace Config
 		float superb = 20.0f;
 		float flawless = 25.0f;
 		bool  chargeFromSoul = true;  // a weapon's charge grows with the soul left over (0.9x to 1.2x)
+		float xpBonus = 25.0f;        // percent more Enchanting experience for an enchantment finished by hand
+		float levelXp = 10.0f;        // character level experience for a Flawless one finished by hand (less by quality)
 
 		// play
 		float lineWidth = 1.0f;   // how far off the line still counts (> 1 easier)

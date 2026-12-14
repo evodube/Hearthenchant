@@ -65,6 +65,10 @@ namespace Menu
 			Changed(UI::SliderFloat(L("Flawless").c_str(), &v.flawless, 0.0f, 100.0f, "%.0f%%"));
 			Hint("The enchantment's strength at each quality, on top of what the game made. Plain is the game's own.");
 			Changed(UI::Checkbox(L("A weapon's charge grows with the soul left").c_str(), &v.chargeFromSoul));
+			Changed(UI::SliderFloat(L("Experience bonus").c_str(), &v.xpBonus, 0.0f, 100.0f, "+%.0f%%"));
+			Hint("How much more Enchanting experience an enchantment finished by hand earns than the game's own.");
+			Changed(UI::SliderFloat(L("Level experience").c_str(), &v.levelXp, 0.0f, 50.0f, "%.0f"));
+			Hint("Character level experience for each Flawless enchantment finished by hand (Superb three quarters, Fine half, Plain a quarter, Flawed none). A skill going up a level gives as much as its new level.");
 			UI::SeparatorText(L("Controls and sound").c_str());
 			Changed(UI::SliderFloat(L("Line width").c_str(), &v.lineWidth, 0.5f, 2.0f, "%.2f"));
 			Hint("How far off the line still counts. Above 1 is easier.");
