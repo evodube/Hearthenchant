@@ -1607,6 +1607,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		}
 
 		// Copies a vertex buffer back from the graphics card and finds the bounds of its positions
+		bool ReadBackGuarded(ID3D11DeviceContext* c, ID3D11Buffer* a_buf, std::vector<std::uint8_t>& a_out, std::uint64_t a_id);
 		void Measure(ID3D11DeviceContext* c, const MeasureJob& a_job)
 		{
 			std::array<float, 6>      out{ 1e9f, 1e9f, 1e9f, -1e9f, -1e9f, -1e9f };
