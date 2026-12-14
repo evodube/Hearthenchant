@@ -1463,18 +1463,20 @@ namespace Scene
 			std::vector<float> v;  // x y z, in the prop's space
 		};
 		std::vector<Piece> pieces;
+		std::vector<float> others;
 		bool               ready = true, any = false;
 		RE::BSVisit::TraverseScenegraphGeometries(p.node.get(), [&](RE::BSGeometry* a_geo) {
 			std::string nm = a_geo && a_geo->name.c_str() ? a_geo->name.c_str() : "";
 			std::transform(nm.begin(), nm.end(), nm.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-			if (nm.find("wax") == std::string::npos && nm.find("candle") == std::string::npos) {
-				return RE::BSVisit::BSVisitControl::kContinue;
+			const bool candle = nm.find("wax") != std::string::npos || nm.find("candle") != std::string::npos;
+			if (auto* sp = a_geo ? a_geo->GetGeometryRuntimeData().shaderProperty.get() : nullptr; sp && netimmerse_cast<RE::BSEffectShaderProperty*>(sp)) {
+				return RE::BSVisit::BSVisitControl::kContinue;  // (a glow: no candle in it)
 			}
 			Buffers bufs;
 			if (LeftOut(p, a_geo) || !BuffersOf(a_geo, bufs) || !Visible(a_geo, p.node.get())) {
 				return RE::BSVisit::BSVisitControl::kContinue;
 			}
-			any = true;
+			any = any || candle;
 			const auto id = (reinterpret_cast<std::uint64_t>(bufs.vb) ^ (static_cast<std::uint64_t>(bufs.vertexCount) << 48) ^ (bufs.desc * 0x9E3779B97F4A7C15ull)) + 0x5157;
 			std::vector<float>         pos;
 			std::vector<std::uint16_t> idx;
@@ -1491,6 +1493,10 @@ namespace Scene
 				for (int i = 0; i < 3; ++i) {
 					w[k * 3 + i] = (rot[i * 3] * pos[k * 3] + rot[i * 3 + 1] * pos[k * 3 + 1] + rot[i * 3 + 2] * pos[k * 3 + 2]) * sc + tr[i];
 				}
+			}
+			if (!candle) {
+				others.insert(others.end(), w.begin(), w.end());  // (what may stand on the wax: the candles themselves)
+				return RE::BSVisit::BSVisitControl::kContinue;
 			}
 			// weld the seams (the same spot split for its texture), then join along the triangles
 			std::vector<std::uint32_t> up(nv);
@@ -1615,6 +1621,37 @@ namespace Scene
 					}
 					tops.push_back(ringMiddle(around, z - 0.3f, z));
 				}
+			}
+		}
+		// A replacer's wax may be only the drips and puddle, its candles another shape standing in it: each top is
+		// followed up whatever stands on it, without a gap, to the candle's own top
+		for (auto& t : tops) {
+			std::vector<std::array<float, 3>> col;
+			for (std::size_t k = 0; k + 2 < others.size(); k += 3) {
+				const double ex = others[k] - t.x, ey = others[k + 1] - t.y;
+				if (ex * ex + ey * ey <= 9 && others[k + 2] >= t.z - 0.5 && others[k + 2] <= t.z + 40) {
+					col.push_back({ others[k], others[k + 1], others[k + 2] });
+				}
+			}
+			std::sort(col.begin(), col.end(), [](const auto& a, const auto& b) { return a[2] < b[2]; });
+			double top = t.z;
+			for (const auto& c : col) {
+				if (c[2] > top + 1.5) {
+					break;
+				}
+				top = (std::max)(top, static_cast<double>(c[2]));
+			}
+			if (top > t.z + 0.5) {
+				double sx = 0, sy = 0;
+				int    n = 0;
+				for (const auto& c : col) {
+					if (c[2] >= top - 0.3 && c[2] <= top) {
+						sx += c[0];
+						sy += c[1];
+						++n;
+					}
+				}
+				t = { n ? sx / n : t.x, n ? sy / n : t.y, top };
 			}
 		}
 		// one flame to a candle: a wick or rim found twice (the wick its own piece) kept as the higher
