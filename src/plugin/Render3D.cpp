@@ -2327,6 +2327,23 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		}
 	}
 
+	namespace
+	{
+		// Our own meshes (the room's walls and floor, the lab's made-up pieces) sent to the card, a fault there caught:
+		// some setups' graphics drivers fault on it. Then they're left out for the rest of the session (logged once)
+		// and the lab is drawn without them, rather than closed.
+		bool g_ownBroken = false;
+		bool TryUploadOwn(ID3D11Device* a_dev, ID3D11DeviceContext* c, Item* a_it)
+		{
+			__try {
+				UploadOwn(a_dev, c, *a_it);
+				return true;
+			} __except (EXCEPTION_EXECUTE_HANDLER) {
+				return false;
+			}
+		}
+	}
+
 	void SetTarget(ID3D11Texture2D* a_target) { g_target = a_target; }
 
 	void Draw(IDXGISwapChain* a_sc, ID3D11Device* a_dev, ID3D11DeviceContext* c)
@@ -2377,9 +2394,22 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		if (!g_frame.show) {
 			return;
 		}
+		g_bcStage = "our own meshes";
 		for (auto& it : g_frame.items) {
-			UploadOwn(a_dev, c, it);
+			if (!it.dynVerts || it.dynVerts->empty()) {
+				continue;
+			}
+			g_bcItem = &it.name;
+			if (!g_ownBroken && !TryUploadOwn(a_dev, c, &it)) {
+				g_ownBroken = true;
+				spdlog::warn("The graphics driver faulted taking the lab's own meshes ({}): the room is left out from now on", it.name.empty() ? "a mesh" : it.name);
+			}
+			if (g_ownBroken) {
+				it.vb = it.ib = nullptr;  // (not drawn)
+				it.dynVerts.reset(), it.dynIdx.reset();
+			}
 		}
+		g_bcStage = "the screen", g_bcItem = nullptr;
 		ID3D11Texture2D* back = nullptr;
 		const bool       layer = g_target != nullptr;
 		if (layer) {
@@ -2404,9 +2434,11 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 			back->Release();
 			return;
 		}
+		g_bcStage = "the game's drawing state";
 		Saved saved;
 		saved.Take(c);
 
+		g_bcStage = "setting up";
 		const float time = std::chrono::duration<float>(std::chrono::steady_clock::now() - g_t0).count();
 		c->VSSetShader(g_vsFull, nullptr, 0);
 		c->GSSetShader(nullptr, nullptr, 0);
@@ -2418,6 +2450,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		c->PSSetSamplers(0, 3, smp);
 
 		// a texture's colour asked for: read back what was drawn last frame, then draw any new one
+		g_bcStage = "a texture's colour";
 		{
 			std::lock_guard al(g_avgMtx);
 			if (g_avgPending && g_avgStage) {
