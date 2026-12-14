@@ -159,13 +159,14 @@ namespace Render3D
 	};
 
 	void Prewarm();  // at load: compiles the shaders in the background, so the lab opens without a pause
-	void        Submit(Frame&& a_frame);
-	std::string Breadcrumb();  // what the lab was drawing (for a crash's log line), or empty  // main thread, every frame the lab is open
+	void        Submit(Frame&& a_frame);  // main thread, every frame the lab is open
+	std::string Breadcrumb();             // what the lab was drawing (for a crash's log line), or empty
 	void Clear();                  // closed: drop everything
 
 	// The bounds of a mesh's vertices (in its own space), read back from the graphics card once: the food's meshes
 	// don't say which way they're long, and the board needs to lay them along it. Ask on the main thread, collect later.
-	void RequestMeasure(std::uint64_t a_id, ID3D11Buffer* a_vb, std::uint64_t a_desc, std::uint32_t a_vertexCount);
+	// a_raw: the game's own copy of the vertices in memory, when it keeps one (read from it: nothing asked of the card)
+	void RequestMeasure(std::uint64_t a_id, ID3D11Buffer* a_vb, std::uint64_t a_desc, std::uint32_t a_vertexCount, const std::uint8_t* a_raw = nullptr);
 	bool MeasureResult(std::uint64_t a_id, float (&a_min)[3], float (&a_max)[3]);  // true once it's in
 	bool MeasurePoints(std::uint64_t a_id, std::vector<float>& a_out);              // its vertices (x, y, z), once it's in
 	// the colour a texture mostly is (its colourful texels counted most): asked for, then in a frame or two; alpha 1
@@ -176,7 +177,8 @@ namespace Render3D
 
 	// A mesh's positions and triangles, read back from the graphics card once (as RequestMeasure): for splitting a
 	// mesh into its parts (the game's mortar and pestle are one). Positions are xyz in the shape's own space.
-	void RequestGeometry(std::uint64_t a_id, ID3D11Buffer* a_vb, ID3D11Buffer* a_ib, std::uint64_t a_desc, std::uint32_t a_vertexCount, std::uint32_t a_indexCount);
+	void RequestGeometry(std::uint64_t a_id, ID3D11Buffer* a_vb, ID3D11Buffer* a_ib, std::uint64_t a_desc, std::uint32_t a_vertexCount, std::uint32_t a_indexCount,
+		const std::uint8_t* a_rawV = nullptr, const std::uint16_t* a_rawI = nullptr);
 	bool GeometryResult(std::uint64_t a_id, std::vector<float>& a_positions, std::vector<std::uint16_t>& a_indices);
 	// An index buffer of our own (16-bit), for drawing part of a mesh; null if the graphics card isn't ready yet
 	ID3D11Buffer* MakeIndexBuffer(const std::vector<std::uint16_t>& a_indices);

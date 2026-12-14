@@ -434,6 +434,8 @@ namespace Scene
 			::ID3D11Buffer* ib = nullptr;
 			std::uint64_t   desc = 0;
 			std::uint32_t   indexCount = 0, vertexCount = 0;
+			const std::uint8_t*  rawV = nullptr;  // the game's own copies in memory (when it keeps them)
+			const std::uint16_t* rawI = nullptr;
 		};
 		bool BuffersOf(RE::BSGeometry* a_geo, Buffers& a_out)
 		{
@@ -446,6 +448,8 @@ namespace Scene
 				a_out.vb = reinterpret_cast<::ID3D11Buffer*>(rd->vertexBuffer);
 				a_out.ib = reinterpret_cast<::ID3D11Buffer*>(rd->indexBuffer);
 				std::memcpy(&a_out.desc, &rd->vertexDesc, sizeof(a_out.desc));
+				a_out.rawV = rd->rawVertexData;
+				a_out.rawI = rd->rawIndexData;
 				a_out.indexCount = static_cast<std::uint32_t>(tri->GetTrishapeRuntimeData().triangleCount) * 3;
 				a_out.vertexCount = tri->GetTrishapeRuntimeData().vertexCount;
 				return true;
@@ -463,6 +467,8 @@ namespace Scene
 			a_out.vb = reinterpret_cast<::ID3D11Buffer*>(bd->vertexBuffer);
 			a_out.ib = reinterpret_cast<::ID3D11Buffer*>(bd->indexBuffer);
 			std::memcpy(&a_out.desc, &bd->vertexDesc, sizeof(a_out.desc));
+			a_out.rawV = bd->rawVertexData;
+			a_out.rawI = bd->rawIndexData;
 			a_out.indexCount = static_cast<std::uint32_t>(p0.triangles) * 3;
 			a_out.vertexCount = part->vertexCount;
 			return true;
@@ -503,7 +509,7 @@ namespace Scene
 				const auto id = (reinterpret_cast<std::uint64_t>(bufs.vb) ^ (static_cast<std::uint64_t>(bufs.vertexCount) << 48) ^ (bufs.desc * 0x9E3779B97F4A7C15ull)) + 0x5157;
 				Shape sh{ index, {}, {} };
 				if (!Render3D::GeometryResult(id, sh.pos, sh.idx)) {
-					Render3D::RequestGeometry(id, bufs.vb, bufs.ib, bufs.desc, bufs.vertexCount, bufs.indexCount);
+					Render3D::RequestGeometry(id, bufs.vb, bufs.ib, bufs.desc, bufs.vertexCount, bufs.indexCount, bufs.rawV, bufs.rawI);
 					all = false;
 					return RE::BSVisit::BSVisitControl::kContinue;
 				}
@@ -854,7 +860,7 @@ namespace Scene
 				std::uint64_t desc = bufs.desc;
 				const auto id = reinterpret_cast<std::uint64_t>(vb) ^ (static_cast<std::uint64_t>(bufs.vertexCount) << 48) ^ (desc * 0x9E3779B97F4A7C15ull);
 				if (!a_p.asked) {
-					Render3D::RequestMeasure(id, vb, desc, bufs.vertexCount);
+					Render3D::RequestMeasure(id, vb, desc, bufs.vertexCount, bufs.rawV);
 				}
 				float mn[3], mx[3];
 				if (!Render3D::MeasureResult(id, mn, mx)) {
@@ -1395,7 +1401,7 @@ namespace Scene
 			std::vector<float>         pos;
 			std::vector<std::uint16_t> idx;
 			if (!Render3D::GeometryResult(id, pos, idx)) {
-				Render3D::RequestGeometry(id, bufs.vb, bufs.ib, bufs.desc, bufs.vertexCount, bufs.indexCount);
+				Render3D::RequestGeometry(id, bufs.vb, bufs.ib, bufs.desc, bufs.vertexCount, bufs.indexCount, bufs.rawV, bufs.rawI);
 				ready = false;
 				return RE::BSVisit::BSVisitControl::kContinue;
 			}
@@ -1716,7 +1722,7 @@ namespace Scene
 					std::vector<float>         pos;
 					std::vector<std::uint16_t> idx;
 					if (!Render3D::GeometryResult(id, pos, idx)) {
-						Render3D::RequestGeometry(id, bufs.vb, bufs.ib, bufs.desc, bufs.vertexCount, bufs.indexCount);
+						Render3D::RequestGeometry(id, bufs.vb, bufs.ib, bufs.desc, bufs.vertexCount, bufs.indexCount, bufs.rawV, bufs.rawI);
 						all = all && !a_waitBlood;
 					} else {
 						float rot[9], tr[3], sc;
@@ -1754,7 +1760,7 @@ namespace Scene
 			std::vector<float>         pos;
 			std::vector<std::uint16_t> idx;
 			if (!Render3D::GeometryResult(id, pos, idx)) {
-				Render3D::RequestGeometry(id, bufs.vb, bufs.ib, bufs.desc, bufs.vertexCount, bufs.indexCount);
+				Render3D::RequestGeometry(id, bufs.vb, bufs.ib, bufs.desc, bufs.vertexCount, bufs.indexCount, bufs.rawV, bufs.rawI);
 				all = false;
 				return RE::BSVisit::BSVisitControl::kContinue;
 			}
@@ -2028,7 +2034,7 @@ namespace Scene
 					ss.full = (fl & 0x400) != 0 || next >= 16;
 				}
 				ss.gid = (reinterpret_cast<std::uint64_t>(bufs.vb) ^ (static_cast<std::uint64_t>(bufs.vertexCount) << 48) ^ (bufs.desc * 0x9E3779B97F4A7C15ull)) + 0x5157;
-				Render3D::RequestGeometry(ss.gid, bufs.vb, bufs.ib, bufs.desc, bufs.vertexCount, bufs.indexCount);
+				Render3D::RequestGeometry(ss.gid, bufs.vb, bufs.ib, bufs.desc, bufs.vertexCount, bufs.indexCount, bufs.rawV, bufs.rawI);
 				// more than one partition: each one's triangles (into the same vertices)
 				if (auto* part = si->skinPartition.get(); part && part->numPartitions > 1) {
 					for (std::uint32_t k = 1; k < part->numPartitions; ++k) {
@@ -2038,7 +2044,7 @@ namespace Scene
 						}
 						const std::uint64_t g = ss.gid + 0x9E3779B9ull * (k + 1);
 						Render3D::RequestGeometry(g, reinterpret_cast<::ID3D11Buffer*>(bd->vertexBuffer), reinterpret_cast<::ID3D11Buffer*>(bd->indexBuffer), bufs.desc, bufs.vertexCount,
-							static_cast<std::uint32_t>(part->partitions[k].triangles) * 3);
+							static_cast<std::uint32_t>(part->partitions[k].triangles) * 3, bd->rawVertexData, bd->rawIndexData);
 						ss.moreGids.push_back(g);
 					}
 				}

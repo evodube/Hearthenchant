@@ -1166,10 +1166,11 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		// the meshes waiting to be measured, and what came back
 		struct MeasureJob
 		{
-			std::uint64_t id;
-			ID3D11Buffer* vb;
-			std::uint64_t desc;
-			std::uint32_t count;
+			std::uint64_t             id;
+			ID3D11Buffer*             vb;
+			std::uint64_t             desc;
+			std::uint32_t             count;
+			std::vector<std::uint8_t> raw;  // the game's copy of its vertices, taken when asked (else read from the card)
 		};
 		std::mutex                                              g_measureMtx;
 		std::vector<MeasureJob>                                 g_measureJobs;
@@ -1186,12 +1187,16 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		// the meshes waiting to be read whole (for splitting), and what came back
 		struct GeometryJob
 		{
-			std::uint64_t id;
-			ID3D11Buffer* vb;
-			ID3D11Buffer* ib;
-			std::uint64_t desc;
-			std::uint32_t vertexCount, indexCount;
+			std::uint64_t             id;
+			ID3D11Buffer*             vb;
+			ID3D11Buffer*             ib;
+			std::uint64_t             desc;
+			std::uint32_t             vertexCount, indexCount;
+			std::vector<std::uint8_t> rawV;  // the game's copies, as MeasureJob
+			std::vector<std::uint8_t> rawI;
 		};
+		// buffers the card couldn't be asked to copy back (it faulted): the lab doesn't draw with them either
+		std::set<ID3D11Buffer*> g_badBuffers;
 		struct Geometry
 		{
 			std::vector<std::uint8_t>  raw;
@@ -1604,49 +1609,43 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		// Copies a vertex buffer back from the graphics card and finds the bounds of its positions
 		void Measure(ID3D11DeviceContext* c, const MeasureJob& a_job)
 		{
-			std::array<float, 6> out{ 1e9f, 1e9f, 1e9f, -1e9f, -1e9f, -1e9f };
-			std::vector<float>   pts;
-			D3D11_BUFFER_DESC    bd{};
-			a_job.vb->GetDesc(&bd);
-			D3D11_BUFFER_DESC sd{};
-			sd.ByteWidth = bd.ByteWidth;
-			sd.Usage = D3D11_USAGE_STAGING;
-			sd.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
-			ID3D11Buffer* staging = nullptr;
-			const UINT    stride = static_cast<UINT>(a_job.desc & 0xF) * 4;
-			if (stride > 0 && SUCCEEDED(g_dev->CreateBuffer(&sd, nullptr, &staging)) && staging) {
-				c->CopyResource(staging, a_job.vb);
-				D3D11_MAPPED_SUBRESOURCE m{};
-				if (SUCCEEDED(c->Map(staging, 0, D3D11_MAP_READ, 0, &m))) {
-					const auto* p = static_cast<const std::uint8_t*>(m.pData);
-					const bool  full = FullPrecision(a_job.desc);
-					const UINT  off = AttrOffset(a_job.desc, 0);
-					const UINT  n = (std::min)(a_job.count, bd.ByteWidth / stride);
-					const UINT  every = (std::max)(1u, n / 8000u);
-					pts.reserve(static_cast<std::size_t>(n / every + 1) * 3);
-					for (UINT k = 0; k < n; ++k) {
-						const auto* v = p + static_cast<std::size_t>(k) * stride + off;
-						float       xyz[3];
-						if (full) {
-							std::memcpy(xyz, v, sizeof(xyz));
-						} else {
-							std::uint16_t hv[3];
-							std::memcpy(hv, v, sizeof(hv));
-							for (int i = 0; i < 3; ++i) {
-								xyz[i] = Half(hv[i]);
-							}
-						}
+			std::array<float, 6>      out{ 1e9f, 1e9f, 1e9f, -1e9f, -1e9f, -1e9f };
+			std::vector<float>        pts;
+			std::vector<std::uint8_t> bytes;
+			const UINT                stride = static_cast<UINT>(a_job.desc & 0xF) * 4;
+			const std::uint8_t*       p = nullptr;
+			std::size_t               size = 0;
+			if (!a_job.raw.empty()) {
+				p = a_job.raw.data(), size = a_job.raw.size();
+			} else if (ReadBackGuarded(c, a_job.vb, bytes, a_job.id)) {
+				p = bytes.data(), size = bytes.size();
+			}
+			if (stride > 0 && p) {
+				const bool full = FullPrecision(a_job.desc);
+				const UINT off = AttrOffset(a_job.desc, 0);
+				const UINT n = (std::min)(a_job.count, static_cast<UINT>(size / stride));
+				const UINT every = (std::max)(1u, n / 8000u);
+				pts.reserve(static_cast<std::size_t>(n / every + 1) * 3);
+				for (UINT k = 0; k < n; ++k) {
+					const auto* v = p + static_cast<std::size_t>(k) * stride + off;
+					float       xyz[3];
+					if (full) {
+						std::memcpy(xyz, v, sizeof(xyz));
+					} else {
+						std::uint16_t hv[3];
+						std::memcpy(hv, v, sizeof(hv));
 						for (int i = 0; i < 3; ++i) {
-							out[i] = (std::min)(out[i], xyz[i]);
-							out[3 + i] = (std::max)(out[3 + i], xyz[i]);
-						}
-						if (k % every == 0) {
-							pts.insert(pts.end(), xyz, xyz + 3);
+							xyz[i] = Half(hv[i]);
 						}
 					}
-					c->Unmap(staging, 0);
+					for (int i = 0; i < 3; ++i) {
+						out[i] = (std::min)(out[i], xyz[i]);
+						out[3 + i] = (std::max)(out[3 + i], xyz[i]);
+					}
+					if (k % every == 0) {
+						pts.insert(pts.end(), xyz, xyz + 3);
+					}
 				}
-				staging->Release();
 			}
 			if (out[0] > out[3]) {
 				out = { -1, -1, -1, 1, 1, 1 };  // couldn't read it: a unit box
@@ -1687,13 +1686,45 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 			return out;
 		}
 
-		// A mesh's positions and triangles, read back
+		// The card asked for a buffer back, a fault there (some setups' graphics drivers fault copying the game's
+		// buffers) caught: false, and the buffer noted so the lab leaves it alone
+		void ReadBackInto(ID3D11DeviceContext* c, ID3D11Buffer* a_buf, std::vector<std::uint8_t>* a_out) { *a_out = ReadBack(c, a_buf); }
+		bool TryReadBack(ID3D11DeviceContext* c, ID3D11Buffer* a_buf, std::vector<std::uint8_t>* a_out)
+		{
+			__try {
+				ReadBackInto(c, a_buf, a_out);
+				return true;
+			} __except (EXCEPTION_EXECUTE_HANDLER) {
+				return false;
+			}
+		}
+		bool ReadBackGuarded(ID3D11DeviceContext* c, ID3D11Buffer* a_buf, std::vector<std::uint8_t>& a_out, std::uint64_t a_id)
+		{
+			a_out.clear();
+			if (g_badBuffers.contains(a_buf)) {
+				return false;
+			}
+			if (!TryReadBack(c, a_buf, &a_out)) {
+				g_badBuffers.insert(a_buf);
+				a_out.clear();
+				spdlog::warn("Mesh {:016X}: the graphics driver faulted copying it back from the card: left out", a_id);
+				return false;
+			}
+			return true;
+		}
+
+		// A mesh's positions and triangles, from the game's copy in memory or read back
 		void ReadGeometry(ID3D11DeviceContext* c, const GeometryJob& a_job)
 		{
-			Geometry   g;
-			const UINT stride = static_cast<UINT>(a_job.desc & 0xF) * 4;
-			const auto vb = ReadBack(c, a_job.vb);
-			const auto ib = ReadBack(c, a_job.ib);
+			Geometry                  g;
+			const UINT                stride = static_cast<UINT>(a_job.desc & 0xF) * 4;
+			std::vector<std::uint8_t> vb, ib;
+			if (!a_job.rawV.empty() && !a_job.rawI.empty()) {
+				vb = a_job.rawV;
+				ib = a_job.rawI;
+			} else if (ReadBackGuarded(c, a_job.vb, vb, a_job.id)) {
+				ReadBackGuarded(c, a_job.ib, ib, a_job.id);
+			}
 			if (stride > 0 && !vb.empty() && !ib.empty()) {
 				const bool full = FullPrecision(a_job.desc);
 				const UINT off = AttrOffset(a_job.desc, 0);
@@ -1912,6 +1943,12 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 					}
 				}
 			}
+			if constexpr (std::is_same_v<T, ID3D11Buffer>) {
+				if (ok && g_badBuffers.contains(a_p)) {
+					q->Release();
+					ok = false;
+				}
+			}
 			if (!ok) {
 				if (g_badLogged.insert({ a_p, static_cast<int>(a_bind) }).second) {
 					spdlog::warn("{}: its {} isn't one the lab can use (changed by another mod?): drawn without it", a_item.empty() ? "a mesh" : a_item, a_what);
@@ -2052,7 +2089,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		return true;
 	}
 
-	void RequestMeasure(std::uint64_t a_id, ID3D11Buffer* a_vb, std::uint64_t a_desc, std::uint32_t a_count)
+	void RequestMeasure(std::uint64_t a_id, ID3D11Buffer* a_vb, std::uint64_t a_desc, std::uint32_t a_count, const std::uint8_t* a_raw)
 	{
 		if (!a_vb) {
 			return;
@@ -2067,7 +2104,11 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 			}
 		}
 		a_vb->AddRef();  // kept alive until the render thread has read it
-		g_measureJobs.push_back({ a_id, a_vb, a_desc, a_count });
+		MeasureJob j{ a_id, a_vb, a_desc, a_count, {} };
+		if (const std::size_t stride = (a_desc & 0xF) * 4; a_raw && stride && a_count) {
+			j.raw.assign(a_raw, a_raw + stride * a_count);  // (the game's copy, now: it's the mesh's while it lives)
+		}
+		g_measureJobs.push_back(std::move(j));
 	}
 
 	void ForgetMeasures()
@@ -2082,7 +2123,8 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		g_geoms.clear();
 	}
 
-	void RequestGeometry(std::uint64_t a_id, ID3D11Buffer* a_vb, ID3D11Buffer* a_ib, std::uint64_t a_desc, std::uint32_t a_vertexCount, std::uint32_t a_indexCount)
+	void RequestGeometry(std::uint64_t a_id, ID3D11Buffer* a_vb, ID3D11Buffer* a_ib, std::uint64_t a_desc, std::uint32_t a_vertexCount, std::uint32_t a_indexCount,
+		const std::uint8_t* a_rawV, const std::uint16_t* a_rawI)
 	{
 		if (!a_vb || !a_ib) {
 			return;
@@ -2098,7 +2140,12 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		}
 		a_vb->AddRef();
 		a_ib->AddRef();
-		g_geomJobs.push_back({ a_id, a_vb, a_ib, a_desc, a_vertexCount, a_indexCount });
+		GeometryJob j{ a_id, a_vb, a_ib, a_desc, a_vertexCount, a_indexCount, {}, {} };
+		if (const std::size_t stride = (a_desc & 0xF) * 4; a_rawV && a_rawI && stride && a_vertexCount && a_indexCount) {
+			j.rawV.assign(a_rawV, a_rawV + stride * a_vertexCount);
+			j.rawI.assign(reinterpret_cast<const std::uint8_t*>(a_rawI), reinterpret_cast<const std::uint8_t*>(a_rawI + a_indexCount));
+		}
+		g_geomJobs.push_back(std::move(j));
 	}
 
 	bool GeometryResult(std::uint64_t a_id, std::vector<float>& a_positions, std::vector<std::uint16_t>& a_indices)
