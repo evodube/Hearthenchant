@@ -1461,7 +1461,16 @@ namespace Scene
 		struct Piece
 		{
 			std::vector<float> v;  // x y z, in the prop's space
+			bool               named = false;  // from a shape named for wax or candles
 		};
+		struct Shape
+		{
+			bool                       named = false;
+			std::vector<float>         w;  // its points in the prop's space
+			std::vector<std::uint16_t> idx;
+			float                      lo[3] = { 1e9f, 1e9f, 1e9f }, hi[3] = { -1e9f, -1e9f, -1e9f };
+		};
+		std::vector<Shape> shapes;
 		std::vector<Piece> pieces;
 		std::vector<float> others;
 		bool               ready = true, any = false;
@@ -1487,61 +1496,90 @@ namespace Scene
 			}
 			float rot[9], tr[3], sc;
 			Relative(p.node->world, a_geo->world, rot, tr, sc);
+			Shape s;
+			s.named = candle;
+			s.idx = std::move(idx);
 			const std::size_t nv = pos.size() / 3;
-			std::vector<float> w(nv * 3);
+			s.w.resize(nv * 3);
 			for (std::size_t k = 0; k < nv; ++k) {
 				for (int i = 0; i < 3; ++i) {
-					w[k * 3 + i] = (rot[i * 3] * pos[k * 3] + rot[i * 3 + 1] * pos[k * 3 + 1] + rot[i * 3 + 2] * pos[k * 3 + 2]) * sc + tr[i];
+					s.w[k * 3 + i] = (rot[i * 3] * pos[k * 3] + rot[i * 3 + 1] * pos[k * 3 + 1] + rot[i * 3 + 2] * pos[k * 3 + 2]) * sc + tr[i];
+					s.lo[i] = (std::min)(s.lo[i], s.w[k * 3 + i]);
+					s.hi[i] = (std::max)(s.hi[i], s.w[k * 3 + i]);
 				}
 			}
-			if (!candle) {
-				others.insert(others.end(), w.begin(), w.end());  // (what may stand on the wax: the candles themselves)
-				return RE::BSVisit::BSVisitControl::kContinue;
-			}
-			// weld the seams (the same spot split for its texture), then join along the triangles
-			std::vector<std::uint32_t> up(nv);
-			for (std::uint32_t k = 0; k < nv; ++k) {
-				up[k] = k;
-			}
-			std::function<std::uint32_t(std::uint32_t)> root = [&](std::uint32_t a) {
-				while (up[a] != a) {
-					up[a] = up[up[a]];
-					a = up[a];
-				}
-				return a;
-			};
-			auto join = [&](std::uint32_t a, std::uint32_t b) {
-				a = root(a);
-				b = root(b);
-				if (a != b) {
-					up[a] = b;
-				}
-			};
-			std::map<std::tuple<int, int, int>, std::uint32_t> at;
-			for (std::uint32_t k = 0; k < nv; ++k) {
-				const auto key = std::make_tuple(static_cast<int>(std::lround(w[k * 3] * 20)), static_cast<int>(std::lround(w[k * 3 + 1] * 20)), static_cast<int>(std::lround(w[k * 3 + 2] * 20)));
-				auto [it, fresh] = at.emplace(key, k);
-				if (!fresh) {
-					join(k, it->second);
-				}
-			}
-			for (std::size_t t = 0; t + 2 < idx.size(); t += 3) {
-				if (idx[t] < nv && idx[t + 1] < nv && idx[t + 2] < nv) {
-					join(idx[t], idx[t + 1]);
-					join(idx[t], idx[t + 2]);
-				}
-			}
-			std::map<std::uint32_t, std::size_t> which;
-			for (std::uint32_t k = 0; k < nv; ++k) {
-				auto [it, fresh] = which.emplace(root(k), pieces.size());
-				if (fresh) {
-					pieces.emplace_back();
-				}
-				auto& v = pieces[it->second].v;
-				v.insert(v.end(), { w[k * 3], w[k * 3 + 1], w[k * 3 + 2] });
+			if (nv) {
+				shapes.push_back(std::move(s));
 			}
 			return RE::BSVisit::BSVisitControl::kContinue;
 		});
+		if (any && ready) {
+			// The wax's reach; a shape within it standing up out of it is the candles themselves (a replacer whose wax
+			// is only the drips and puddles, its candles another shape set in them)
+			float wlo[3] = { 1e9f, 1e9f, 1e9f }, whi[3] = { -1e9f, -1e9f, -1e9f };
+			for (const auto& s : shapes) {
+				if (s.named) {
+					for (int i = 0; i < 3; ++i) {
+						wlo[i] = (std::min)(wlo[i], s.lo[i]);
+						whi[i] = (std::max)(whi[i], s.hi[i]);
+					}
+				}
+			}
+			for (auto& s : shapes) {
+				const bool standing = !s.named && s.lo[0] >= wlo[0] - 6 && s.hi[0] <= whi[0] + 6 && s.lo[1] >= wlo[1] - 6 && s.hi[1] <= whi[1] + 6 &&
+				                      s.lo[2] >= wlo[2] - 2 && s.hi[2] > whi[2] + 2;
+				if (!s.named && !standing) {
+					others.insert(others.end(), s.w.begin(), s.w.end());  // (what may stand on the wax)
+					continue;
+				}
+				const auto&       w = s.w;
+				const auto&       idx = s.idx;
+				const std::size_t nv = w.size() / 3;
+				// weld the seams (the same spot split for its texture), then join along the triangles
+				std::vector<std::uint32_t> up(nv);
+				for (std::uint32_t k = 0; k < nv; ++k) {
+					up[k] = k;
+				}
+				std::function<std::uint32_t(std::uint32_t)> root = [&](std::uint32_t a) {
+					while (up[a] != a) {
+						up[a] = up[up[a]];
+						a = up[a];
+					}
+					return a;
+				};
+				auto join = [&](std::uint32_t a, std::uint32_t b) {
+					a = root(a);
+					b = root(b);
+					if (a != b) {
+						up[a] = b;
+					}
+				};
+				std::map<std::tuple<int, int, int>, std::uint32_t> at;
+				for (std::uint32_t k = 0; k < nv; ++k) {
+					const auto key = std::make_tuple(static_cast<int>(std::lround(w[k * 3] * 20)), static_cast<int>(std::lround(w[k * 3 + 1] * 20)), static_cast<int>(std::lround(w[k * 3 + 2] * 20)));
+					auto [it, fresh] = at.emplace(key, k);
+					if (!fresh) {
+						join(k, it->second);
+					}
+				}
+				for (std::size_t t = 0; t + 2 < idx.size(); t += 3) {
+					if (idx[t] < nv && idx[t + 1] < nv && idx[t + 2] < nv) {
+						join(idx[t], idx[t + 1]);
+						join(idx[t], idx[t + 2]);
+					}
+				}
+				std::map<std::uint32_t, std::size_t> which;
+				for (std::uint32_t k = 0; k < nv; ++k) {
+					auto [it, fresh] = which.emplace(root(k), pieces.size());
+					if (fresh) {
+						pieces.emplace_back();
+						pieces.back().named = s.named;
+					}
+					auto& v = pieces[it->second].v;
+					v.insert(v.end(), { w[k * 3], w[k * 3 + 1], w[k * 3 + 2] });
+				}
+			}
+		}
 		if (!any) {
 			p.wickState = 3;
 			return 3;
@@ -1566,6 +1604,13 @@ namespace Scene
 			}
 			return hb::Vec3{ sx / (std::max)(1, n), sy / (std::max)(1, n), a_top };
 		};
+		std::vector<hb::Vec3> bodyTops;  // candles found standing in the wax
+		std::vector<float>    waxPts;
+		for (const auto& s : shapes) {
+			if (s.named) {
+				waxPts.insert(waxPts.end(), s.w.begin(), s.w.end());
+			}
+		}
 		for (const auto& pc : pieces) {
 			float lo[3] = { 1e9f, 1e9f, 1e9f }, hi[3] = { -1e9f, -1e9f, -1e9f };
 			for (std::size_t k = 0; k + 2 < pc.v.size(); k += 3) {
@@ -1577,6 +1622,20 @@ namespace Scene
 			const float h = hi[2] - lo[2], wd = (std::max)(hi[0] - lo[0], hi[1] - lo[1]);
 			if (pc.v.size() < 9 || h < 0.8f) {
 				continue;  // a drip, a flat puddle
+			}
+			if (!pc.named) {  // (a shape standing in the wax: only a candle on its own, its foot in the wax)
+				if (wd <= 10 && h >= 2 && h >= wd * 0.6f) {
+					const float cx = (lo[0] + hi[0]) / 2, cy = (lo[1] + hi[1]) / 2;
+					bool        inWax = false;
+					for (std::size_t k = 0; k + 2 < waxPts.size() && !inWax; k += 3) {
+						const float ex = waxPts[k] - cx, ey = waxPts[k + 1] - cy;
+						inWax = ex * ex + ey * ey <= 36 && waxPts[k + 2] >= lo[2] - 2 && waxPts[k + 2] <= lo[2] + 6;
+					}
+					if (inWax) {
+						bodyTops.push_back(ringMiddle(pc.v, hi[2] - (std::max)(0.3f, h * 0.06f), hi[2]));
+					}
+				}
+				continue;
 			}
 			if (wd <= 14 && h >= wd * 0.35f) {  // one candle
 				tops.push_back(ringMiddle(pc.v, hi[2] - (std::max)(0.3f, h * 0.06f), hi[2]));
@@ -1623,6 +1682,10 @@ namespace Scene
 				}
 			}
 		}
+		spdlog::info("  candle tops: {} from the wax, {} from candles standing in it", tops.size(), bodyTops.size());
+		if (bodyTops.size() >= 2) {
+			tops = bodyTops;  // the candles themselves, rather than the wax's high points round them
+		}
 		// A replacer's wax may be only the drips and puddle, its candles another shape standing in it: each top is
 		// followed up whatever stands on it, without a gap, to the candle's own top
 		for (auto& t : tops) {
@@ -1653,6 +1716,23 @@ namespace Scene
 				}
 				t = { n ? sx / n : t.x, n ? sy / n : t.y, top };
 			}
+		}
+		// a high point of the wax beside a candle standing well above it is a drip on the candle's flank, not a wick
+		{
+			std::vector<hb::Vec3> kept;
+			for (const auto& t : tops) {
+				bool under = false;
+				for (const auto& o : tops) {
+					if ((t.x - o.x) * (t.x - o.x) + (t.y - o.y) * (t.y - o.y) < 5.0 * 5.0 && o.z >= t.z + 3) {
+						under = true;
+						break;
+					}
+				}
+				if (!under) {
+					kept.push_back(t);
+				}
+			}
+			tops = std::move(kept);
 		}
 		// one flame to a candle: a wick or rim found twice (the wick its own piece) kept as the higher
 		std::vector<hb::Vec3> out;
