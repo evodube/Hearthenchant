@@ -1890,6 +1890,47 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		// the next one replaces it: they're the game's (a mesh's, a texture's) or a prop's, and a prop removed or a
 		// texture swapped before the frame is drawn (the lab closing, a prop replaced) would otherwise leave it
 		// pointing at freed ones, which the graphics driver then reads on its own thread and crashes.
+		// Taking them, each is asked whether it really is what it's said to be (a texture view, a vertex or index
+		// buffer): one read from the game in a layout this game or another mod has changed is something else, and the
+		// graphics driver given it as one crashes. What isn't is left out (logged once) and the lab drawn without it.
+		std::set<std::pair<const void*, int>> g_badLogged;
+		template <class T>
+		void Check(T*& a_p, const std::string& a_item, const char* a_what, UINT a_bind = 0)
+		{
+			if (!a_p) {
+				return;
+			}
+			T*   q = nullptr;
+			bool ok = SUCCEEDED(a_p->QueryInterface(__uuidof(T), reinterpret_cast<void**>(&q))) && q;
+			if constexpr (std::is_same_v<T, ID3D11Buffer>) {
+				if (ok && a_bind) {
+					D3D11_BUFFER_DESC d{};
+					q->GetDesc(&d);
+					ok = (d.BindFlags & a_bind) != 0;
+					if (!ok) {
+						q->Release();
+					}
+				}
+			}
+			if (!ok) {
+				if (g_badLogged.insert({ a_p, static_cast<int>(a_bind) }).second) {
+					spdlog::warn("{}: its {} isn't one the lab can use (changed by another mod?): drawn without it", a_item.empty() ? "a mesh" : a_item, a_what);
+				}
+				a_p = nullptr;
+				return;
+			}
+			if (q != a_p) {
+				q->Release();
+				q = a_p;
+				q->AddRef();
+			}
+			a_p = q;  // (the reference the asking took is the frame's)
+		}
+
+		// what the lab was drawing, for the log if it crashes there
+		const char*        g_bcStage = nullptr;
+		const std::string* g_bcItem = nullptr;
+
 		void Hold(Frame& a_frame, bool a_take)
 		{
 			const auto one = [a_take](IUnknown* a_p) {
@@ -1897,6 +1938,25 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 					a_take ? a_p->AddRef() : a_p->Release();
 				}
 			};
+			if (a_take) {
+				for (auto& it : a_frame.items) {
+					if (!it.dynVerts || it.dynVerts->empty()) {
+						Check(it.vb, it.name, "vertex buffer", D3D11_BIND_VERTEX_BUFFER);
+					}
+					if (!it.dynIdx || it.dynIdx->empty()) {
+						Check(it.ib, it.name, "index buffer", D3D11_BIND_INDEX_BUFFER);
+					}
+					Check(it.diffuse, it.name, "texture");
+					Check(it.normal, it.name, "normal map");
+					Check(it.env, it.name, "environment map");
+					Check(it.envMask, it.name, "environment mask");
+					Check(it.fleshTex, it.name, "inside texture");
+				}
+				for (auto*& t : a_frame.fxTex) {
+					Check(t, "the enchanter", "effect texture");
+				}
+				return;
+			}
 			for (auto& it : a_frame.items) {
 				// (not the buffers of our own, made in code: they're filled in when drawn, from ones kept by key)
 				if (!it.dynVerts || it.dynVerts->empty()) {
@@ -1915,6 +1975,14 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 				one(t);
 			}
 		}
+	}
+
+	std::string Breadcrumb()
+	{
+		if (!g_bcStage) {
+			return {};
+		}
+		return g_bcItem && !g_bcItem->empty() ? fmt::format("{} ({})", g_bcStage, *g_bcItem) : std::string(g_bcStage);
 	}
 
 	void Submit(Frame&& a_frame)
@@ -2216,6 +2284,10 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 	void Draw(IDXGISwapChain* a_sc, ID3D11Device* a_dev, ID3D11DeviceContext* c)
 	{
 		std::lock_guard lk(g_mtx);
+		struct ClearCrumb
+		{
+			~ClearCrumb() { g_bcStage = nullptr, g_bcItem = nullptr; }
+		} clearCrumb;  // (a crash's log line reads it first: it's cleared after)
 		if (g_failed || (!a_sc && !g_target) || !a_dev || !c) {
 			return;
 		}
@@ -2239,6 +2311,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 				jobs.assign(g_measureJobs.begin(), g_measureJobs.begin() + n);
 				g_measureJobs.erase(g_measureJobs.begin(), g_measureJobs.begin() + n);
 			}
+			g_bcStage = "measuring a mesh", g_bcItem = nullptr;
 			for (const auto& j : jobs) {
 				Measure(c, j);  // keeps the job's reference
 			}
@@ -2336,6 +2409,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 			}
 		}
 
+		g_bcStage = "the world behind", g_bcItem = nullptr;
 		// 1. the world behind: blurred and darkened, as Skyrim's menus do (or a place of our own: its backdrop)
 		if (g_frame.own) {
 			const float bgc[4] = { g_frame.backdrop[0], g_frame.backdrop[1], g_frame.backdrop[2], 1.0f };
@@ -2359,6 +2433,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 			FullScreen(c, backRTV, g_w, g_h, g_psBack, g_qSRV[0], b, g_bsAlpha);
 		}
 
+		g_bcStage = "the frame's constants", g_bcItem = nullptr;
 		// 2. the frame's constants: our camera, the key light's shadow camera, the lights
 		CBFrame fr{};
 		std::memcpy(fr.viewProj, g_frame.viewProj, sizeof(fr.viewProj));
@@ -2416,6 +2491,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		c->PSSetConstantBuffers(0, 2, cbs);
 
 		auto bindMesh = [&](const Item& it) -> bool {
+			g_bcItem = &it.name;
 			auto* il = Layout(it.desc);
 			if (!il || !it.vb || !it.ib) {
 				return false;
@@ -2476,6 +2552,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 			return true;
 		};
 
+		g_bcStage = "the shadows", g_bcItem = nullptr;
 		// 3. the key light's shadows
 		{
 			c->OMSetRenderTargets(0, nullptr, g_shadowDSV);
@@ -2496,6 +2573,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 			}
 		}
 
+		g_bcStage = "the lab", g_bcItem = nullptr;
 		// 4. the lab, lit, into our multisampled HDR target; then the fire and the steam
 		{
 			const float clear[4] = { 0, 0, 0, 0 };
@@ -2657,6 +2735,7 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 			}
 		}
 
+		g_bcStage = "onto the screen", g_bcItem = nullptr;
 		// 5. onto the screen: tone mapped, faded in as it arrives
 		{
 			c->IASetInputLayout(nullptr);

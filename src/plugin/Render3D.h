@@ -159,7 +159,8 @@ namespace Render3D
 	};
 
 	void Prewarm();  // at load: compiles the shaders in the background, so the lab opens without a pause
-	void Submit(Frame&& a_frame);  // main thread, every frame the lab is open
+	void        Submit(Frame&& a_frame);
+	std::string Breadcrumb();  // what the lab was drawing (for a crash's log line), or empty  // main thread, every frame the lab is open
 	void Clear();                  // closed: drop everything
 
 	// The bounds of a mesh's vertices (in its own space), read back from the graphics card once: the food's meshes

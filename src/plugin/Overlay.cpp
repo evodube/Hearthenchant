@@ -658,6 +658,9 @@ namespace Overlay
 		const auto offset = mod ? addr - reinterpret_cast<std::uintptr_t>(mod) : addr;
 		spdlog::critical("CRASH CAUGHT in {}: exception 0x{:08X} at {}+0x{:X} - this part is now switched off so the game keeps running",
 			a_where, rec ? static_cast<std::uint32_t>(rec->ExceptionCode) : 0u, ToUtf8(std::filesystem::path(modPath).filename().wstring()), offset);
+		if (const auto bc = Render3D::Breadcrumb(); !bc.empty()) {
+			spdlog::critical("  the lab was drawing: {}", bc);
+		}
 		return EXCEPTION_EXECUTE_HANDLER;
 	}
 
