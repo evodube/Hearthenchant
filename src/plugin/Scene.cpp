@@ -1606,14 +1606,14 @@ namespace Scene
 				}
 				if (peak && low < z - 1.0f) {
 					// the ring round this top, from the points near it
-					std::vector<float> near;
+					std::vector<float> around;
 					for (std::size_t k = 0; k + 2 < pc.v.size(); k += 3) {
 						const float ex = pc.v[k] - (c.first + 0.5f), ey = pc.v[k + 1] - (c.second + 0.5f);
 						if (ex * ex + ey * ey <= 9) {
-							near.insert(near.end(), { pc.v[k], pc.v[k + 1], pc.v[k + 2] });
+							around.insert(around.end(), { pc.v[k], pc.v[k + 1], pc.v[k + 2] });
 						}
 					}
-					tops.push_back(ringMiddle(near, z - 0.3f, z));
+					tops.push_back(ringMiddle(around, z - 0.3f, z));
 				}
 			}
 		}
