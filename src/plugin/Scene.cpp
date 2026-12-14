@@ -1442,6 +1442,34 @@ namespace Scene
 		return true;
 	}
 
+	std::vector<hb::Vec3> NodesStartingWith(Id a_id, const char* a_prefix)
+	{
+		std::vector<hb::Vec3> out;
+		if (!Valid(a_id) || !g_props[a_id].node || !a_prefix) {
+			return out;
+		}
+		auto&                         p = g_props[a_id];
+		const std::string_view        pre(a_prefix);
+		std::function<void(RE::NiAVObject*, int)> walk = [&](RE::NiAVObject* a_o, int a_depth) {
+			if (!a_o || a_depth > 32) {
+				return;
+			}
+			const std::string_view nm(a_o->name.c_str() ? a_o->name.c_str() : "");
+			if (nm.size() >= pre.size() && _strnicmp(nm.data(), pre.data(), pre.size()) == 0) {
+				float rot[9], pos[3], sc;
+				Relative(p.node->world, a_o->world, rot, pos, sc);
+				out.push_back({ pos[0], pos[1], pos[2] });
+			}
+			if (auto* n = a_o->AsNode()) {
+				for (auto& c : n->GetChildren()) {
+					walk(c.get(), a_depth + 1);
+				}
+			}
+		};
+		walk(p.node.get(), 0);
+		return out;
+	}
+
 	bool NodeAt(Id a_id, const char* a_name, hb::Vec3& a_out)
 	{
 		if (!Valid(a_id) || !g_props[a_id].node) {

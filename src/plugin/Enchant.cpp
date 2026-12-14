@@ -231,6 +231,8 @@ namespace Enchant
 		const double kFlames[10][3] = { { -57.54, 10.58, 90.18 }, { -49.11, 16.71, 92.16 }, { -40.0, 23.32, 94.05 }, { -30.98, 29.88, 98.04 }, { -22.49, 36.04, 99.85 },
 			{ 22.49, 36.04, 99.85 }, { 30.98, 29.88, 98.04 }, { 40.0, 23.32, 94.05 }, { 49.11, 16.71, 92.16 }, { 57.54, 10.58, 90.18 } };
 #include "EnchanterFx.inc"
+		// the flames drawn: the loaded enchanter's own candles (its AddOnNodes, a replacer's included), else the game's
+		std::vector<Vec3> g_flames;
 
 		struct Lay
 		{
@@ -1329,8 +1331,13 @@ namespace Enchant
 			g_fxb[0].clear();
 			g_fxb[1].clear();
 			g_fxCur = 0;
-			for (int i = 0; i < 10; ++i) {
-				Candle({ kFlames[i][0], kFlames[i][1], kFlames[i][2] - 0.5 }, i);  // (a touch under the node: down onto the wick)
+			if (g_flames.empty()) {
+				for (const auto& f : kFlames) {
+					g_flames.push_back({ f[0], f[1], f[2] });
+				}
+			}
+			for (int i = 0; i < static_cast<int>(g_flames.size()); ++i) {
+				Candle({ g_flames[i].x, g_flames[i].y, g_flames[i].z - 0.5 }, i);  // (a touch under the node: down onto the wick)
 			}
 			// the enchanter's orb: its green swirl as the game's effect shader plays it (scrolling), and the soft glow over it
 			{
@@ -1623,11 +1630,19 @@ namespace Enchant
 					Scene::Hide(P.bench, false);
 					spdlog::info("The enchanter measures ({:.1f}, {:.1f}, {:.1f}) .. ({:.1f}, {:.1f}, {:.1f})", lo.x, lo.y, lo.z, hi.x, hi.y, hi.z);
 					// the game's enchantingworkbench01.nif: x -89 .. 89, y -64.5 .. 57.1, standing on z 0
-					const Vec3 shift{ 0.0 - (lo.x + hi.x) / 2, (-64.5 + 57.1) / 2 - (lo.y + hi.y) / 2, 0.0 - lo.z };
+					Vec3 shift{ 0.0 - (lo.x + hi.x) / 2, (-64.5 + 57.1) / 2 - (lo.y + hi.y) / 2, 0.0 - lo.z };
 					if (std::abs(shift.x) > 3 || std::abs(shift.y) > 3 || std::abs(shift.z) > 3) {
 						Scene::Place(P.bench, shift, Quat{}, 1.0f);
 						spdlog::info("  not where the game's own sits (a replacer?): moved by ({:.1f}, {:.1f}, {:.1f}) to line up with it", shift.x, shift.y, shift.z);
+					} else {
+						shift = {};
 					}
+					// its candles' flames where its own AddOnNodes are (a replacer's candles stand elsewhere)
+					g_flames.clear();
+					for (const auto& n : Scene::NodesStartingWith(P.bench, "AddOnNode")) {
+						g_flames.push_back({ n.x + shift.x, n.y + shift.y, n.z + shift.z });
+					}
+					spdlog::info("  its candles: {} flame(s){}", g_flames.size(), g_flames.empty() ? " in the mesh, so the game's own enchanter's are used" : "");
 				}
 			}
 			const C3 ec = ECol(), G = GCol();
