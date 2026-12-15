@@ -1765,6 +1765,97 @@ namespace Scene
 		return 2;
 	}
 
+	// How high a mesh's surface stands over a square (in its own space): the middle of the highest points under a grid
+	// of straight drops into its triangles, those between a_zlo and a_zhi (a table's top, not what stands on it)
+	int SurfaceZ(Id a_id, double a_x, double a_y, double a_half, double a_zlo, double a_zhi, double& a_z)
+	{
+		if (!Valid(a_id) || !g_props[a_id].node) {
+			return 3;
+		}
+		auto&                 p = g_props[a_id];
+		constexpr int         kN = 7;
+		std::vector<double>   best(kN * kN, -1e9);
+		bool                  ready = true;
+		RE::BSVisit::TraverseScenegraphGeometries(p.node.get(), [&](RE::BSGeometry* a_geo) {
+			if (auto* sp = a_geo ? a_geo->GetGeometryRuntimeData().shaderProperty.get() : nullptr; sp && netimmerse_cast<RE::BSEffectShaderProperty*>(sp)) {
+				return RE::BSVisit::BSVisitControl::kContinue;  // (a glow is no surface)
+			}
+			Buffers bufs;
+			if (LeftOut(p, a_geo) || !BuffersOf(a_geo, bufs) || !Visible(a_geo, p.node.get())) {
+				return RE::BSVisit::BSVisitControl::kContinue;
+			}
+			const auto id = (reinterpret_cast<std::uint64_t>(bufs.vb) ^ (static_cast<std::uint64_t>(bufs.vertexCount) << 48) ^ (bufs.desc * 0x9E3779B97F4A7C15ull)) + 0x5157;
+			std::vector<float>         pos;
+			std::vector<std::uint16_t> idx;
+			if (!Render3D::GeometryResult(id, pos, idx)) {
+				Render3D::RequestGeometry(id, bufs.vb, bufs.ib, bufs.desc, bufs.vertexCount, bufs.indexCount, bufs.rawV, bufs.rawI);
+				ready = false;
+				return RE::BSVisit::BSVisitControl::kContinue;
+			}
+			float rot[9], tr[3], sc;
+			Relative(p.node->world, a_geo->world, rot, tr, sc);
+			const std::size_t   nv = pos.size() / 3;
+			std::vector<double> w(nv * 3);
+			for (std::size_t k = 0; k < nv; ++k) {
+				for (int i = 0; i < 3; ++i) {
+					w[k * 3 + i] = (rot[i * 3] * pos[k * 3] + rot[i * 3 + 1] * pos[k * 3 + 1] + rot[i * 3 + 2] * pos[k * 3 + 2]) * sc + tr[i];
+				}
+			}
+			for (std::size_t t = 0; t + 2 < idx.size(); t += 3) {
+				if (idx[t] >= nv || idx[t + 1] >= nv || idx[t + 2] >= nv) {
+					continue;
+				}
+				const double* A = &w[idx[t] * 3];
+				const double* B = &w[idx[t + 1] * 3];
+				const double* C = &w[idx[t + 2] * 3];
+				const double  d = (B[1] - C[1]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[1] - C[1]);
+				if (std::abs(d) < 1e-9) {
+					continue;  // (an upright face: no drop lands on it)
+				}
+				const double xl = (std::min)({ A[0], B[0], C[0] }), xh = (std::max)({ A[0], B[0], C[0] });
+				const double yl = (std::min)({ A[1], B[1], C[1] }), yh = (std::max)({ A[1], B[1], C[1] });
+				for (int gy = 0; gy < kN; ++gy) {
+					const double y = a_y - a_half + 2 * a_half * gy / (kN - 1);
+					if (y < yl || y > yh) {
+						continue;
+					}
+					for (int gx = 0; gx < kN; ++gx) {
+						const double x = a_x - a_half + 2 * a_half * gx / (kN - 1);
+						if (x < xl || x > xh) {
+							continue;
+						}
+						const double l1 = ((B[1] - C[1]) * (x - C[0]) + (C[0] - B[0]) * (y - C[1])) / d;
+						const double l2 = ((C[1] - A[1]) * (x - C[0]) + (A[0] - C[0]) * (y - C[1])) / d;
+						const double l3 = 1 - l1 - l2;
+						if (l1 < -1e-6 || l2 < -1e-6 || l3 < -1e-6) {
+							continue;
+						}
+						const double z = l1 * A[2] + l2 * B[2] + l3 * C[2];
+						if (z >= a_zlo && z <= a_zhi) {
+							best[gy * kN + gx] = (std::max)(best[gy * kN + gx], z);
+						}
+					}
+				}
+			}
+			return RE::BSVisit::BSVisitControl::kContinue;
+		});
+		if (!ready) {
+			return 0;
+		}
+		std::vector<double> hits;
+		for (double b : best) {
+			if (b > -1e8) {
+				hits.push_back(b);
+			}
+		}
+		if (hits.size() < kN * kN / 2) {
+			return 3;  // (most of the square open: no table top there)
+		}
+		std::sort(hits.begin(), hits.end());
+		a_z = hits[hits.size() / 2];
+		return 2;
+	}
+
 	std::vector<hb::Vec3> NodesStartingWith(Id a_id, const char* a_prefix)
 	{
 		std::vector<hb::Vec3> out;

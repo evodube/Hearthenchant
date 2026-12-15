@@ -220,7 +220,8 @@ namespace Enchant
 		}
 
 		// ---------------------------------------------------------------- the place: the preview's numbers (game units, z up)
-		constexpr double kTableZ = 64.05;
+		constexpr double kGameTableZ = 64.05;  // the game's enchanter's table top
+		double           g_tableZ = kGameTableZ;  // the loaded enchanter's (a replacer's may stand higher)
 		const Vec3       kCenter{ 0.0, -28.0, 0.0 };
 		const double     kGemAng[3] = { kPi, kPi / 2, 0.0 };  // left, behind, right
 		constexpr double kTurn = 2 * kPi / 3;
@@ -339,7 +340,8 @@ namespace Enchant
 		{
 			Scene::Id bench = -1, item = -1, gems[3]{ -1, -1, -1 };
 			bool      itemFit = false, gemFit = false, benchFit = false;
-			bool      wicksFit = false;
+			bool      wicksFit = false, topFit = false;
+			int       topTries = 0;
 			Vec3      benchShift{};
 			Vec3      itemLo, itemHi, gemLo, gemHi;
 			double    itemScale = 1, itemRot = 0;
@@ -866,7 +868,7 @@ namespace Enchant
 				if (Rr <= 0) {
 					Rr = Clamp(0.35 * std::max(bh.x - bl.x, bh.y - bl.y) * P.itemScale, 10, 24);
 				}
-				Vec3 pos{ kCenter.x - (bl.x + bh.x) / 2 * P.itemScale, kCenter.y - (bl.y + bh.y) / 2 * P.itemScale, kTableZ - bl.z * P.itemScale };
+				Vec3 pos{ kCenter.x - (bl.x + bh.x) / 2 * P.itemScale, kCenter.y - (bl.y + bh.y) / 2 * P.itemScale, g_tableZ - bl.z * P.itemScale };
 				Scene::Place(P.item, pos, q, static_cast<float>(P.itemScale));
 				Scene::Hide(P.item, false);
 				spdlog::info("{} measures ({:.1f}, {:.1f}, {:.1f}) .. ({:.1f}, {:.1f}, {:.1f}): laid flat at scale {:.2f}, {:.1f} thick", g_job.name, lo.x, lo.y, lo.z, hi.x, hi.y, hi.z,
@@ -876,9 +878,9 @@ namespace Enchant
 				Rr = 16;
 			}
 			g_lay.R = Rr;
-			g_lay.zr = kTableZ + thick + 1.2;  // (just clear of the item's highest point, so the rune never cuts into it)
+			g_lay.zr = g_tableZ + thick + 1.2;  // (just clear of the item's highest point, so the rune never cuts into it)
 			g_lay.GR = std::max(Rr * 1.55, 36.0);
-			g_lay.gemZ = kTableZ + 7;  // just over the table, close to the bench
+			g_lay.gemZ = g_tableZ + 7;  // just over the table, close to the bench
 			for (int i = 0; i < 3; ++i) {
 				const double r = g_lay.GR * (i == 1 ? 0.62 : 1.0);
 				g_lay.gems[i].p = { kCenter.x + std::cos(kGemAng[i]) * r, kCenter.y + std::sin(kGemAng[i]) * r, g_lay.gemZ };
@@ -913,6 +915,7 @@ namespace Enchant
 		void BuildScene()
 		{
 			P = {};
+			g_tableZ = kGameTableZ;
 			P.bench = Scene::Add(kEnchanterModel);
 			if (P.bench >= 0) {
 				Scene::Place(P.bench, {}, Quat{}, 1.0f);
@@ -925,7 +928,7 @@ namespace Enchant
 					Scene::Unhide(P.item);  // (the game's own copy of the item's mesh is culled: every part of ours came hidden)
 					// shown from the start, on the table under the rune (as Hearthedging shows its weapon while it's measured:
 					// hidden till then, it never came back), and laid flat once it's measured
-					Scene::Place(P.item, { kCenter.x, kCenter.y, kTableZ + 1 }, Quat{}, 1.0f);
+					Scene::Place(P.item, { kCenter.x, kCenter.y, g_tableZ + 1 }, Quat{}, 1.0f);
 				} else {
 					spdlog::warn("{}: its mesh {} didn't load", g_job.name, g_job.model);
 				}
@@ -1417,7 +1420,7 @@ namespace Enchant
 			const C3     rc = Mul(miss > 0 ? Mix(ec, kRed, miss) : Mix(ec, { 1, 0.96f, 0.88f }, heat * heat * 0.75), ck);
 			const double cover = run.Cover();
 			if (ph != hn::Phase::Wake) {
-				FlatGlow(ToW(0, 0, kTableZ + 0.15), R * 1.7, rc, (0.035 + cover * 0.1) * (1 + run.flash * 0.6));
+				FlatGlow(ToW(0, 0, g_tableZ + 0.15), R * 1.7, rc, (0.035 + cover * 0.1) * (1 + run.flash * 0.6));
 			}
 			const C3   ghost = Mix(ec, { 1, 0.97f, 0.9f }, 0.55);
 			const bool insc = ph == hn::Phase::Inscribe;
@@ -1654,6 +1657,25 @@ namespace Enchant
 					P.benchShift = shift;
 				}
 			}
+			// the table top under the item: a replacer's may stand higher than the game's (Ruins Clutter Improved's by 2),
+			// and an item laid at the game's height sank into it
+			if (P.benchFit && !P.topFit && P.bench >= 0) {
+				double    z = 0;
+				const Vec3 sh = P.benchShift;
+				const int st = Scene::SurfaceZ(P.bench, kCenter.x - sh.x, kCenter.y - sh.y, 25, kGameTableZ - 15 - sh.z, kGameTableZ + 15 - sh.z, z);
+				if (st == 2) {
+					P.topFit = true;
+					const double top = z + sh.z;
+					if (std::abs(top - g_tableZ) > 0.3) {
+						spdlog::info("  its table top stands at z {:.1f} (the game's {:.1f}): the item, rune and gems set on it", top, kGameTableZ);
+						g_tableZ = top;
+						Layout();  // (an item not yet measured is laid at its new height once it is)
+					}
+				} else if (st == 3 || ++P.topTries > 240) {
+					P.topFit = true;
+					spdlog::info("  its table top: not found under the item, the game's height kept");
+				}
+			}
 			// a replacer with fewer flame points than candles (its candles modelled without the game's AddOnNodes): the
 			// flames on the candles' own tops, found from its wax and candle shapes
 			if (P.benchFit && !P.wicksFit && P.bench >= 0) {
@@ -1695,7 +1717,7 @@ namespace Enchant
 						const double s = GemScale();
 						const Quat   q = Quat::FromAxisAngle({ 0, 0, 1 }, g_clock * 0.2);
 						const Vec3   c{ (P.gemLo.x + P.gemHi.x) / 2, (P.gemLo.y + P.gemHi.y) / 2, 0 };
-						const Vec3   at{ kCenter.x - g_lay.GR * 1.05, kCenter.y + 6, kTableZ - P.gemLo.z * s };
+						const Vec3   at{ kCenter.x - g_lay.GR * 1.05, kCenter.y + 6, g_tableZ - P.gemLo.z * s };
 						Scene::Place(P.gems[i], at - q.Rotate(c * s), q, static_cast<float>(s));
 						for (int k = 0; k < 3; ++k) {
 							lk.emissive[k] = G[k] * 0.12f;
