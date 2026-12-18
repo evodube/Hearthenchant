@@ -19,6 +19,8 @@ namespace Ui
 		ImFont *g13 = nullptr, *g14 = nullptr, *g15 = nullptr, *g17 = nullptr, *g18 = nullptr, *g19 = nullptr, *g21 = nullptr, *g34 = nullptr, *g46 = nullptr, *g15b = nullptr, *g30 = nullptr, *g16 = nullptr;
 	};
 	extern Fonts F;
+	extern Fonts FM;  // F as loaded (the usual type)
+	extern Fonts FL;  // the HUD sizes in Barlow Condensed Light (Regular for the bolder ones): the Dear Diary style's
 	extern float g_ui;
 
 	inline constexpr ImU32 kWhite = IM_COL32(241, 238, 232, 255);

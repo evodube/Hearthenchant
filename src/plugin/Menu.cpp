@@ -141,6 +141,19 @@ namespace Menu
 					UI::EndCombo();
 				}
 			}
+			{
+				const std::string styles[] = { L("Forged"), L("Dear Diary"), L("Skyrim"), L("SkyUI") };
+				if (UI::BeginCombo(L("Interface style").c_str(), styles[std::clamp(v.uiStyle, 0, 3)].c_str())) {
+					for (int k = 0; k < 4; ++k) {
+						if (UI::Selectable(styles[k].c_str(), v.uiStyle == k)) {
+							v.uiStyle = k;
+							g_dirty = true;
+						}
+					}
+					UI::EndCombo();
+				}
+				Hint("How the mod's gauges, cards, bars and prompts look. Forged: its own smoke-black bands and bone text. Dear Diary: black pages in thin bronze frames, warm peach text. Skyrim: the game's own bands and white type. SkyUI: flat black panels in thin grey lines, white type, the chosen one a light bar.");
+			}
 			UI::SeparatorText(L("Language").c_str());
 			{
 				const auto file = Lang::File();

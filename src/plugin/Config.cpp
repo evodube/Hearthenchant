@@ -1,6 +1,7 @@
 // Hearthenchant - enchant by hand at Skyrim's arcane enchanter.
 // Copyright (C) 2026 evodube. GPL-3.0 (LICENSE.txt).
 #include "Config.h"
+#include "UiLook.h"
 #include "Ini.h"
 
 namespace Config
@@ -100,6 +101,7 @@ namespace Config
 		put("Play", "Rumble", b(v.rumble));
 		put("Play", "Tips", b(v.tips));
 		put("Play", "ControllerButtons", v.padStyle == 1 ? "PlayStation" : "Xbox");
+		put("Look", "Interface", UiLook::kIni[std::clamp(v.uiStyle, 0, 3)]);
 		put("Look", "Glow", f(v.glow));
 		put("Look", "Dust", f(v.dust));
 		put("Look", "Zoom", f(v.zoom));
@@ -153,6 +155,10 @@ namespace Config
 		{
 			const auto pad = Str("Play", "ControllerButtons", "Xbox");
 			v.padStyle = _stricmp(pad.c_str(), "PlayStation") == 0 || _stricmp(pad.c_str(), "PS") == 0 ? 1 : 0;
+		}
+		{
+			const int s = UiLook::FromIni(Str("Look", "Interface", "Forged"));
+			v.uiStyle = s < 0 ? 0 : s;
 		}
 		v.glow = std::clamp(Float("Look", "Glow", v.glow), 0.0f, 2.0f);
 		v.dust = std::clamp(Float("Look", "Dust", v.dust), 0.0f, 2.0f);

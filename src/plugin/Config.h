@@ -65,6 +65,7 @@ namespace Config
 		bool hints = true;
 		bool tips = true;
 		int  padStyle = 0;  // the controller's button names: 0 Xbox, 1 PlayStation
+		int   uiStyle = 0;   // the interface's look: 0 Forged (its own), 1 Dear Diary, 2 Skyrim (the game's own), 3 SkyUI
 		bool rumble = true;
 
 		// the look

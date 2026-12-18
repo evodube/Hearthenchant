@@ -11,6 +11,7 @@
 #include "Scene.h"
 #include "SteamOverlay.h"
 #include "Ui.h"
+#include "UiLook.h"
 
 #include <array>
 #include <functional>
@@ -2178,12 +2179,23 @@ namespace Enchant
 		}
 
 		// ---------------------------------------------------------------- the interface: the preview's HUD, at its 80%
-		constexpr ImU32 kInkC = IM_COL32(235, 229, 214, 255);
-		constexpr ImU32 kDimC = IM_COL32(166, 159, 143, 255);
-		constexpr ImU32 kEmber = IM_COL32(255, 179, 90, 255);
-		constexpr ImU32 kOk = IM_COL32(159, 211, 138, 255);
-		constexpr ImU32 kBad = IM_COL32(255, 122, 92, 255);
-		constexpr ImU32 kLegend = IM_COL32(232, 207, 122, 255);
+		ImU32 kInkC = IM_COL32(235, 229, 214, 255);
+		ImU32 kDimC = IM_COL32(166, 159, 143, 255);
+		ImU32 kEmber = IM_COL32(255, 179, 90, 255);
+		ImU32 kOk = IM_COL32(159, 211, 138, 255);
+		ImU32 kBad = IM_COL32(255, 122, 92, 255);
+		ImU32 kLegend = IM_COL32(232, 207, 122, 255);
+		// the interface style (UiLook): its colours over the mod's own each frame
+		const UiLook::Palette kOwnPal{ IM_COL32(235, 229, 214, 255), IM_COL32(166, 159, 143, 255), IM_COL32(255, 179, 90, 255), IM_COL32(159, 211, 138, 255), IM_COL32(255, 122, 92, 255), IM_COL32(232, 207, 122, 255) };
+		void ApplyLook()
+		{
+			UiLook::Palette p;
+			UiLook::Apply(Config::Get().uiStyle, p, kOwnPal);
+			kInkC = p.ink, kDimC = p.dim, kEmber = p.ember, kOk = p.ok, kBad = p.bad, kLegend = p.legend;
+			const Ui::Fonts& src = UiLook::Diary() ? Ui::FL : Ui::FM;  // (Dear Diary: the light condensed type)
+			F.g13 = src.g13, F.g14 = src.g14, F.g15 = src.g15, F.g15b = src.g15b, F.g16 = src.g16, F.g17 = src.g17;
+			F.g18 = src.g18, F.g19 = src.g19, F.g21 = src.g21, F.g30 = src.g30, F.g34 = src.g34, F.g46 = src.g46;
+		}
 		ImU32           Col(const C3& c, float a = 1.0f)
 		{
 			auto b = [](float v) { return static_cast<int>(std::round(std::clamp(v, 0.0f, 1.0f) * 255)); };
@@ -2193,6 +2205,12 @@ namespace Enchant
 		// a black band that fades at its ends, hairlines above and below that fade too (the preview's .band)
 		void Band(ImDrawList* a_dl, ImVec2 a_a, ImVec2 a_b)
 		{
+			{  // (the style's own: a full-width band is a card, or the strip along the bottom; a narrower one a box)
+				const ImVec2 ds = ImGui::GetIO().DisplaySize;
+				if (a_b.x - a_a.x >= ds.x * 0.98f ? UiLook::Surface(a_dl, a_a, a_b, a_b.y < ds.y - 1.0f, S(1)) : UiLook::Box(a_dl, a_a, a_b, S(1))) {
+					return;
+				}
+			}
 			const float w = a_b.x - a_a.x, e = w * 0.18f;
 			const ImU32 c0 = IM_COL32(0, 0, 0, 0), c1 = IM_COL32(0, 0, 0, 204);
 			a_dl->AddRectFilledMultiColor(a_a, ImVec2(a_a.x + e, a_b.y), c0, c1, c1, c0);
@@ -2261,11 +2279,11 @@ namespace Enchant
 			const std::string pv = fmt::format("{}%", static_cast<int>(std::round(Clamp(v) * 100)));
 			dl->AddText(f, f->FontSize, ImVec2(x + w - TW(f, pv), y), Alpha(kInkC, a), pv.c_str());
 			const float ty = y + f->FontSize * 1.45f, th = S(8);
-			dl->AddRectFilled(ImVec2(x, ty), ImVec2(x + w, ty + th), IM_COL32(255, 255, 255, static_cast<int>(18 * a)));
+			dl->AddRectFilled(ImVec2(x, ty), ImVec2(x + w, ty + th), UiLook::Track(a));
 			if (v > 0.002) {
 				dl->AddRectFilled(ImVec2(x, ty), ImVec2(x + w * static_cast<float>(Clamp(v)), ty + th), Alpha(fill, a));
 			}
-			dl->AddRect(ImVec2(x - 1, ty - 1), ImVec2(x + w + 1, ty + th + 1), IM_COL32(255, 255, 255, static_cast<int>(31 * a)));
+			dl->AddRect(ImVec2(x - 1, ty - 1), ImVec2(x + w + 1, ty + th + 1), UiLook::TrackEdge(a));
 		}
 		void Pip(ImDrawList* dl, ImVec2 c, float r, ImU32 col, bool fill, bool dotIn = false)
 		{
@@ -2429,17 +2447,21 @@ namespace Enchant
 			for (const auto& [what, key] : k) {
 				const float kw = (std::max)(S(26), TW(fk, key) + S(14));
 				const float x1 = W - S(18), kx = x1 - kw;
-				dl->AddRectFilled(ImVec2(kx, y), ImVec2(x1, y + kh), IM_COL32(0, 0, 0, 115), S(3));
-				dl->AddRect(ImVec2(kx, y), ImVec2(x1, y + kh), IM_COL32(235, 229, 214, 140), S(3));
-				dl->AddText(fk, fk->FontSize, ImVec2(kx + (kw - TW(fk, key)) * 0.5f, y + (kh - fk->FontSize) * 0.5f), IM_COL32(255, 255, 255, 255), key.c_str());
+				ImU32 ktc = IM_COL32(255, 255, 255, 255);
+				if (!UiLook::KeyCap(dl, ImVec2(kx, y), ImVec2(x1, y + kh), S(1), ktc)) {
+					dl->AddRectFilled(ImVec2(kx, y), ImVec2(x1, y + kh), IM_COL32(0, 0, 0, 115), S(3));
+					dl->AddRect(ImVec2(kx, y), ImVec2(x1, y + kh), IM_COL32(235, 229, 214, 140), S(3));
+				}
+				dl->AddText(fk, fk->FontSize, ImVec2(kx + (kw - TW(fk, key)) * 0.5f, y + (kh - fk->FontSize) * 0.5f), ktc, key.c_str());
 				ShText(dl, ft, ImVec2(kx - S(8) - TW(ft, what), y + (kh - ft->FontSize) * 0.5f), kDimC, what);
 				y += lh;
 			}
 		}
 
 		// a button as the preview's: dark, a hairline border; the main one ember-brown
-		bool Button(const char* a_id, const std::string& a_label, float a_x, float a_y, bool a_main, float* a_w = nullptr)
+		bool Button(const char* a_id, const std::string& a_text, float a_x, float a_y, bool a_main, float* a_w = nullptr)
 		{
+			const std::string a_label = UiLook::Caps(a_text);
 			ImFont*     f = F.g19;
 			const float w = (std::max)(S(170), TW(f, a_label) + S(28)), h = S(46);
 			if (a_w) {
@@ -2449,14 +2471,16 @@ namespace Enchant
 			auto*      dl = ImGui::GetWindowDrawList();
 			bool       hov = false;
 			const bool r = Clicked(a_id, ImVec2(a_x, a_y), ImVec2(a_x + w, a_y + h), &hov, true);
-			if (a_main) {
+			ImU32 btc = kInkC;
+			if (UiLook::ButtonFace(dl, ImVec2(a_x, a_y), ImVec2(a_x + w, a_y + h), a_main, hov, S(1), btc, kInkC, kDimC)) {
+			} else if (a_main) {
 				dl->AddRectFilledMultiColor(ImVec2(a_x, a_y), ImVec2(a_x + w, a_y + h), IM_COL32(58, 36, 20, 255), IM_COL32(58, 36, 20, 255), IM_COL32(34, 21, 12, 255), IM_COL32(34, 21, 12, 255));
 				dl->AddRect(ImVec2(a_x, a_y), ImVec2(a_x + w, a_y + h), hov ? IM_COL32(220, 160, 100, 255) : IM_COL32(168, 112, 60, 255), S(2));
 			} else {
 				dl->AddRectFilled(ImVec2(a_x, a_y), ImVec2(a_x + w, a_y + h), IM_COL32(10, 9, 8, 168), S(2));
 				dl->AddRect(ImVec2(a_x, a_y), ImVec2(a_x + w, a_y + h), hov ? IM_COL32(235, 229, 214, 153) : IM_COL32(235, 229, 214, 71), S(2));
 			}
-			dl->AddText(f, f->FontSize, ImVec2(a_x + (w - TW(f, a_label)) * 0.5f, a_y + (h - f->FontSize) * 0.5f), kInkC, a_label.c_str());
+			dl->AddText(f, f->FontSize, ImVec2(a_x + (w - TW(f, a_label)) * 0.5f, a_y + (h - f->FontSize) * 0.5f), btc, a_label.c_str());
 			return r;
 		}
 		int Buttons(const char* a_id, const std::vector<std::pair<std::string, bool>>& a_bs, float a_cx, float a_y)
@@ -2483,6 +2507,9 @@ namespace Enchant
 		}
 		void Ornament(ImDrawList* a_dl, float a_cx, float a_y, float a_w)
 		{
+			if (UiLook::Ornament(a_dl, a_cx, a_y, a_w, S(1))) {
+				return;
+			}
 			const ImU32 c0 = IM_COL32(235, 229, 214, 0), c1 = IM_COL32(235, 229, 214, 178);
 			const float h = (std::max)(1.0f, g_ui);
 			a_dl->AddRectFilledMultiColor(ImVec2(a_cx - a_w * 0.5f, a_y), ImVec2(a_cx, a_y + h), c0, c1, c1, c0);
@@ -2587,7 +2614,7 @@ namespace Enchant
 				const float       w = Measure(F.g46, tt, 0.09f) + TW(F.g46, q);
 				const float       x = W * 0.5f - w * 0.5f;
 				Text(dl, F.g46, ImVec2(x, y), Alpha(kInkC, a), tt, 0.09f);
-				dl->AddText(F.g46, F.g46->FontSize, ImVec2(x + Measure(F.g46, tt, 0.09f), y), Alpha(IM_COL32(255, 255, 255, 255), a), q.c_str());
+				dl->AddText(F.g46, F.g46->FontSize, ImVec2(x + Measure(F.g46, tt, 0.09f), y), Alpha(UiLook::g.bright, a), q.c_str());
 			}
 			y += F.g46->FontSize * 1.05f + S(12);
 			Ornament(dl, W * 0.5f, y, (std::min)(S(520), W * 0.8f));
@@ -2615,16 +2642,19 @@ namespace Enchant
 				for (int i = 0; i < 5; ++i) {
 					const float bw = TW(F.g15, names[i]) + S(18), bh = F.g15->FontSize + S(4);
 					const bool  hit = i == qi;
-					if (hit) {
-						dl->AddRectFilled(ImVec2(x, y), ImVec2(x + bw, y + bh), IM_COL32(255, 179, 90, static_cast<int>(36 * a)));
+					ImU32 ctc = hit ? Alpha(IM_COL32(255, 255, 255, 255), a) : Alpha(kDimC, a);
+					if (!UiLook::Chip(dl, ImVec2(x, y), ImVec2(x + bw, y + bh), hit, S(1), a, ctc, kDimC)) {
+						if (hit) {
+							dl->AddRectFilled(ImVec2(x, y), ImVec2(x + bw, y + bh), IM_COL32(255, 179, 90, static_cast<int>(36 * a)));
+						}
+						dl->AddRect(ImVec2(x, y), ImVec2(x + bw, y + bh), hit ? Alpha(kEmber, a) : IM_COL32(255, 255, 255, static_cast<int>(31 * a)));
 					}
-					dl->AddRect(ImVec2(x, y), ImVec2(x + bw, y + bh), hit ? Alpha(kEmber, a) : IM_COL32(255, 255, 255, static_cast<int>(31 * a)));
-					dl->AddText(F.g15, F.g15->FontSize, ImVec2(x + S(9), y + S(2)), hit ? Alpha(IM_COL32(255, 255, 255, 255), a) : Alpha(kDimC, a), names[i].c_str());
+					dl->AddText(F.g15, F.g15->FontSize, ImVec2(x + S(9), y + S(2)), ctc, names[i].c_str());
 					x += bw + S(4);
 				}
 			}
 			y += F.g15->FontSize + S(10) + S(12);
-			RichC(dl, F.g16, W * 0.5f, y, Alpha(IM_COL32(235, 229, 214, 204), a), Alpha(IM_COL32(255, 255, 255, 255), a),
+			RichC(dl, F.g16, W * 0.5f, y, Alpha(UiLook::g.soft, a), Alpha(UiLook::g.bright, a),
 				TrF("Overall <b>{}%</b> \xc2\xb7 70% Fine \xc2\xb7 85% Superb \xc2\xb7 94% Flawless \xc2\xb7 under 45% Flawed", static_cast<int>(std::round(c.ov * 100))), false);
 			y += F.g16->FontSize * 1.45f + S(8);
 			RichC(dl, F.g21, W * 0.5f, y, Alpha(kInkC, a), Alpha(kInkC, a), Tr(kVerdicts[qi]), false);
@@ -2831,6 +2861,7 @@ namespace Enchant
 			return;
 		}
 		Ui::LoadArt();
+		ApplyLook();
 		auto& io = ImGui::GetIO();
 		io.MouseDrawCursor = false;
 		const float W = io.DisplaySize.x, H = io.DisplaySize.y;
@@ -2859,12 +2890,12 @@ namespace Enchant
 		}
 		if (g_phase == Phase::Working && !g_confirm) {
 			if (g_hover >= 0) {
-				Ui::Cursor();
+				Ui::Cursor(UiLook::g.cursor);
 			} else {
 				Crosshair();
 			}
 		} else if (!Overlay::GameCursorShown()) {
-			Ui::Cursor();
+			Ui::Cursor(UiLook::g.cursor);
 		}
 	}
 }

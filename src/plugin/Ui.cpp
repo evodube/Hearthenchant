@@ -10,6 +10,8 @@
 namespace Ui
 {
 	Fonts F;
+	Fonts FM;
+	Fonts FL;
 	float g_ui = 1.0f;
 
 	namespace
@@ -204,6 +206,14 @@ namespace Ui
 		F.g34 = load("BarlowCondensed-SemiBold.ttf", "arialnb.ttf", 34.0f, kText);
 		F.g30 = load("BarlowCondensed-SemiBold.ttf", "arialnb.ttf", 30.0f, kText);
 		F.g46 = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 46.0f, kText);
+		{  // the Dear Diary style's: light for the text, regular for what was semibold
+			const char* lt = "BarlowCondensed-Light.ttf";
+			const char* rg = "BarlowCondensed-Regular.ttf";
+			FL.g13 = load(lt, "arialn.ttf", 13.0f, kText), FL.g14 = load(lt, "arialn.ttf", 14.0f, kText), FL.g15 = load(lt, "arialn.ttf", 15.0f, kText);
+			FL.g15b = load(rg, "arialn.ttf", 15.0f, kText), FL.g16 = load(lt, "arialn.ttf", 16.0f, kText), FL.g17 = load(lt, "arialn.ttf", 17.0f, kText);
+			FL.g18 = load(lt, "arialn.ttf", 18.0f, kText), FL.g19 = load(rg, "arialn.ttf", 19.0f, kText), FL.g21 = load(lt, "arialn.ttf", 21.0f, kText);
+			FL.g30 = load(rg, "arialn.ttf", 30.0f, kText), FL.g34 = load(rg, "arialn.ttf", 34.0f, kText), FL.g46 = load(rg, "arialn.ttf", 46.0f, kText);
+		}
 		ImFont* any = F.sans ? F.sans : io.Fonts->AddFontDefault();
 		for (ImFont** f : { &F.sans, &F.sansSemi, &F.tiny, &F.menu, &F.toastLong, &F.toast, &F.titleMid, &F.title, &F.book, &F.bookIt, &F.bookSC, &F.bookSCsm,
 				 &F.hand, &F.handBig, &F.g13, &F.g14, &F.g15, &F.g15b, &F.g16, &F.g17, &F.g18, &F.g19, &F.g21, &F.g30, &F.g34, &F.g46 }) {
@@ -211,6 +221,16 @@ namespace Ui
 				*f = any;
 			}
 		}
+		{  // (a light one that didn't load: the usual one)
+			ImFont** dst[] = { &FL.g13, &FL.g14, &FL.g15, &FL.g15b, &FL.g16, &FL.g17, &FL.g18, &FL.g19, &FL.g21, &FL.g30, &FL.g34, &FL.g46 };
+			ImFont** src[] = { &F.g13, &F.g14, &F.g15, &F.g15b, &F.g16, &F.g17, &F.g18, &F.g19, &F.g21, &F.g30, &F.g34, &F.g46 };
+			for (std::size_t i = 0; i < std::size(dst); ++i) {
+				if (!*dst[i]) {
+					*dst[i] = *src[i];
+				}
+			}
+		}
+		FM = F;
 		io.FontDefault = F.sans;
 		auto& st = ImGui::GetStyle();
 		st.WindowRounding = 0.0f;
