@@ -1,0 +1,12 @@
+Hearthenchant's sounds
+
+Made for Hearthenchant (tools/make_sounds.py): bell_*, hiss_*, spill_*.
+The interface clicks ui_*: as in Hearthedging.
+
+Recorded sounds, all CC0 (public domain: no credit needed, credited with thanks), trimmed, faded and levelled:
+  gem_0..2       Kenney, Interface Sounds (glass_002, glass_005, glass_006)       https://kenney.nl/assets/interface-sounds
+  crack_0..2     Kenney, Impact Sounds (impactGlass_heavy_000, _002, _003)        https://kenney.nl/assets/impact-sounds
+  fire_0..2      lentikula, Basic Spell Impacts (Fire Spell Impact 4, 5, 3)       https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx
+  frost_0..2     lentikula, Basic Spell Impacts (Ice Spell Impact 4, 5, 1)
+  shock_0..2     lentikula, Basic Spell Impacts (Lightning Spell Impact 3, 4, 1)
+  arcane_0..2    lentikula, Basic Spell Impacts (Water Spell Impact 4, 1, 2)
