@@ -27,6 +27,7 @@ namespace Audio
 		std::atomic<bool>       g_muted = false;
 		std::recursive_mutex    g_mtx;
 		std::unordered_map<std::string, std::vector<std::int16_t>> g_bank;
+		std::set<std::string>   g_none;  // the game's sounds that couldn't be had: not asked for again (the loops ask every frame)
 
 		struct Loop
 		{
@@ -308,20 +309,26 @@ namespace Audio
 		if (g_bank.contains(a_name)) {
 			return true;
 		}
+		if (g_none.contains(a_name)) {
+			return false;
+		}
 		RE::BSResourceNiBinaryStream st(a_path);
 		if (!st.good() || !st.stream) {
 			spdlog::warn("Sounds: the game has no {}", a_path);
+			g_none.insert(a_name);
 			return false;
 		}
 		const std::uint32_t total = st.stream->totalSize;
 		std::vector<char>   b(total);
 		if (total == 0 || !st.read(b.data(), total)) {
 			spdlog::warn("Sounds: couldn't read {} ({} bytes)", a_path, total);
+			g_none.insert(a_name);
 			return false;
 		}
 		std::vector<std::int16_t> pcm;
 		if (!DecodeWav(b.data(), b.size(), pcm)) {
 			spdlog::warn("Sounds: {} isn't 16-bit PCM", a_path);
+			g_none.insert(a_name);
 			return false;
 		}
 		g_bank.emplace(a_name, std::move(pcm));

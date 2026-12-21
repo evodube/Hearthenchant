@@ -32,7 +32,28 @@ namespace
 			return;
 		}
 		*path /= "Hearthenchant.log";
-		auto sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(path->string(), true);
+		// the last run's log kept as Hearthenchant.1.log: after a crash the game's restarted, and that's the one that tells
+		std::error_code ec;
+		if (std::filesystem::exists(*path, ec)) {
+			auto prev = *path;
+			prev.replace_filename("Hearthenchant.1.log");
+			std::filesystem::remove(prev, ec);
+			std::filesystem::rename(*path, prev, ec);
+		}
+		// (a Windows user name in letters the system's code page hasn't got makes the path's string throw, and the game would go
+		// down as it loads: the log goes beside the DLL then)
+		std::string file;
+		try {
+			file = path->string();
+		} catch (const std::exception&) {
+			file = "Data\\SKSE\\Plugins\\Hearthenchant.log";
+		}
+		std::shared_ptr<spdlog::sinks::basic_file_sink_mt> sink;
+		try {
+			sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(file, true);
+		} catch (const std::exception&) {
+			return;  // (nowhere to write it: no log, but the mod)
+		}
 		auto log = std::make_shared<spdlog::logger>("global log", std::move(sink));
 		log->set_level(spdlog::level::info);
 		log->flush_on(spdlog::level::info);
@@ -65,6 +86,7 @@ namespace
 			Overlay::OnPresent(a_sc);
 		} __except (Overlay::SehFilter(GetExceptionInformation(), "OnPresent")) {
 			g_presentDisabled = true;
+			Overlay::DrawBroke();
 		}
 	}
 

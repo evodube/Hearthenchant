@@ -112,7 +112,7 @@ namespace Config
 			}
 		});
 		if (ok) {
-			spdlog::info("Settings saved to {}", g_ini.Path().string());
+			spdlog::info("Settings saved to {}", Ini::File::Text(g_ini.Path()));
 		} else {
 			spdlog::error("Settings NOT saved: {}", g_ini.LastError());
 		}

@@ -10,6 +10,7 @@ namespace Lang
 		std::mutex                                   g_mtx;
 		std::unordered_map<std::string, std::string> g_lines;
 		std::set<std::string>                        g_missing;  // (each told once)
+		std::atomic<int>                             g_generation{ 0 };
 		std::string                                  g_lang = "ENGLISH", g_file;
 
 		std::string Upper(std::string a_s)
@@ -151,6 +152,7 @@ namespace Lang
 		g_missing.clear();
 		g_lang = lang;
 		g_file = file;
+		++g_generation;
 	}
 
 	std::string Language()
@@ -158,6 +160,7 @@ namespace Lang
 		std::lock_guard lk(g_mtx);
 		return g_lang;
 	}
+	int Generation() { return g_generation.load(); }
 	int Count()
 	{
 		std::lock_guard lk(g_mtx);

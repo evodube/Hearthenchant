@@ -175,6 +175,12 @@ namespace Ini
 		}
 
 		const std::string& LastError() const { return _error; }
+		// the path as UTF-8, for the log (its string() throws on letters the system's code page hasn't got)
+		static std::string Text(const std::filesystem::path& a_path)
+		{
+			const auto u = a_path.u8string();
+			return std::string(u.begin(), u.end());
+		}
 
 	private:
 		static std::string_view Trim(std::string_view s)
@@ -312,7 +318,7 @@ namespace Ini
 			std::filesystem::create_directories(path.parent_path(), ec);
 			std::ofstream out(path, std::ios::binary | std::ios::trunc);
 			if (!out) {
-				_error = "could not open " + path.string() + " for writing";
+				_error = "could not open " + Text(path) + " for writing";
 				return false;
 			}
 			for (const auto& l : a_lines) {
@@ -320,7 +326,7 @@ namespace Ini
 			}
 			out.flush();
 			if (!out) {
-				_error = "could not write " + path.string();
+				_error = "could not write " + Text(path);
 				return false;
 			}
 			_error.clear();

@@ -1026,6 +1026,7 @@ namespace Scene
 				Overlay::OnMenuDisplay();
 			} __except (Overlay::SehFilter(GetExceptionInformation(), "MenuDisplay")) {
 				g_drawFailed = true;
+				Overlay::DrawBroke();  // (not tried again: the interface was left half drawn)
 			}
 		}
 
@@ -1078,7 +1079,7 @@ namespace Scene
 				} __except (Overlay::SehFilter(GetExceptionInformation(), "Tick")) {
 					g_failed = true;
 				}
-				if (g_failed || g_drawFailed) {
+				if (g_failed || g_drawFailed || (g_open && Overlay::Broken())) {
 					g_failed = false;
 					Enchant::Abort();
 					g_drawFailed = false;

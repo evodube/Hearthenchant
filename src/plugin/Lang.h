@@ -14,6 +14,7 @@ namespace Lang
 	void        Load();      // at data loaded, and again from the settings page
 	std::string Language();  // the language in use, as the file names have it ("KOREAN")
 	int         Count();     // lines loaded from the translation
+	int         Generation();  // goes up each time it's loaded
 	std::string File();      // the file read ("" if none)
 
 	std::string Tr(const char* a_english);

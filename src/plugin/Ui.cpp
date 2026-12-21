@@ -85,7 +85,7 @@ namespace Ui
 		{
 			const double over = static_cast<double>(a_cfg->OversampleH > 0 ? a_cfg->OversampleH : 1) * (a_cfg->OversampleV > 0 ? a_cfg->OversampleV : 1);
 			const double area = Glyphs(a_ranges) * (a_px + 2.0) * (a_px + 2.0) * over;
-			if (area > kBudget / 8.0 || g_area + area > kBudget) {
+			if (area > kBudget / 6.0 || g_area + area > kBudget) {
 				++g_skipped;
 				return false;
 			}
@@ -114,7 +114,6 @@ namespace Ui
 		const std::string sys = std::string(windir) + "\\Fonts\\";
 		std::error_code   ec;
 		static const ImWchar kText[] = { 0x0020, 0x00FF, 0x2018, 0x201E, 0x2026, 0x2026, 0 };
-		static const ImWchar* kCaps = kText;
 		// The game's names in any language (translations keep them as UTF-8): the letters beyond Latin-1 they use,
 		// drawn from a Windows font that has them, merged into each of ours. Only the letters in use are built, so
 		// even Chinese or Korean names cost a few hundred glyphs, not tens of thousands.
@@ -161,7 +160,7 @@ namespace Ui
 				std::wstring w(static_cast<size_t>(wn), L'\0');
 				::MultiByteToWideChar(CP_UTF8, 0, n.data(), static_cast<int>(n.size()), w.data(), wn);
 				for (const wchar_t c : w) {
-					if (c > 0xFF && !(c >= 0xD800 && c <= 0xDFFF) && !(c >= 0x2018 && c <= 0x201E) && c != 0x2026) {
+					if (c > 0xFF && !(c >= 0xD800 && c <= 0xDFFF) && !(c >= 0x2018 && c <= 0x201E) && c != 0x2026 && c != 0x2192 && c != 0x2195) {
 						cps.insert(static_cast<ImWchar>(c));
 					}
 				}
@@ -210,12 +209,12 @@ namespace Ui
 			}
 		}
 		{
-			// the interface's own marks, which Barlow doesn't have: the tick (a step done) and the pointer (the edge in
-			// hand), from Windows' symbol font
+			// the interface's own marks, from Windows' symbol font: the tick (a step done), the pointer (the edge in hand), and the
+			// arrows (the damage before and after, "move it up and down": they came out as question marks)
 			Fallback f;
 			f.files = { "seguisym.ttf", "segoeui.ttf", "arialuni.ttf" };
 			ImFontGlyphRangesBuilder b;
-			for (const ImWchar c : { static_cast<ImWchar>(0x2713), static_cast<ImWchar>(0x25B8) }) {
+			for (const ImWchar c : { static_cast<ImWchar>(0x2713), static_cast<ImWchar>(0x25B8), static_cast<ImWchar>(0x2192), static_cast<ImWchar>(0x2195) }) {
 				b.AddChar(c);
 			}
 			b.BuildRanges(&f.ranges);
@@ -261,66 +260,91 @@ namespace Ui
 			}
 			return font;
 		};
-		F.sans = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 20.0f, kText);
-		F.sansSemi = load("BarlowCondensed-SemiBold.ttf", "arialnb.ttf", 13.0f, kText);
-		F.tiny = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 15.0f, kText);
-		F.menu = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 24.0f, kText);
-		F.toastLong = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 26.0f, kCaps);
-		F.toast = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 44.0f, kCaps);
-		F.titleMid = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 64.0f, kCaps);
-		F.title = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 92.0f, kCaps);
-		F.book = load("IMFellEnglish-Regular.ttf", "georgia.ttf", 19.0f, kText);
-		F.bookIt = load("IMFellEnglish-Italic.ttf", "georgiai.ttf", 17.0f, kText);
-		F.bookSC = load("IMFellEnglishSC-Regular.ttf", "georgia.ttf", 28.0f, kText);
-		F.bookSCsm = load("IMFellEnglishSC-Regular.ttf", "georgia.ttf", 17.0f, kText);
-		F.hand = load("Fondamento-Regular.ttf", "georgiai.ttf", 21.0f, kText);
-		F.handBig = load("Fondamento-Regular.ttf", "georgiai.ttf", 34.0f, kText);
-		F.g13 = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 13.0f, kText);
-		F.g14 = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 14.0f, kText);
-		F.g15 = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 15.0f, kText);
-		F.g15b = load("BarlowCondensed-SemiBold.ttf", "arialnb.ttf", 15.0f, kText);
-		F.g16 = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 16.0f, kText);
-		F.g17 = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 17.0f, kText);
-		F.g18 = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 18.0f, kText);
-		F.g19 = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 19.0f, kText);
-		F.g21 = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 21.0f, kText);
-		F.g34 = load("BarlowCondensed-SemiBold.ttf", "arialnb.ttf", 34.0f, kText);
-		F.g30 = load("BarlowCondensed-SemiBold.ttf", "arialnb.ttf", 30.0f, kText);
-		F.g46 = load("BarlowCondensed-Medium.ttf", "arialn.ttf", 46.0f, kText);
-		{  // the Dear Diary style's: light for the text, regular for what was semibold
-			const char* lt = "BarlowCondensed-Light.ttf";
-			const char* rg = "BarlowCondensed-Regular.ttf";
-			FL.g13 = load(lt, "arialn.ttf", 13.0f, kText), FL.g14 = load(lt, "arialn.ttf", 14.0f, kText), FL.g15 = load(lt, "arialn.ttf", 15.0f, kText);
-			FL.g15b = load(rg, "arialn.ttf", 15.0f, kText), FL.g16 = load(lt, "arialn.ttf", 16.0f, kText), FL.g17 = load(lt, "arialn.ttf", 17.0f, kText);
-			FL.g18 = load(lt, "arialn.ttf", 18.0f, kText), FL.g19 = load(rg, "arialn.ttf", 19.0f, kText), FL.g21 = load(lt, "arialn.ttf", 21.0f, kText);
-			FL.g30 = load(rg, "arialn.ttf", 30.0f, kText), FL.g34 = load(rg, "arialn.ttf", 34.0f, kText), FL.g46 = load(rg, "arialn.ttf", 46.0f, kText);
-		}
-		ImFont* any = F.sans ? F.sans : io.Fonts->AddFontDefault();
-		for (ImFont** f : { &F.sans, &F.sansSemi, &F.tiny, &F.menu, &F.toastLong, &F.toast, &F.titleMid, &F.title, &F.book, &F.bookIt, &F.bookSC, &F.bookSCsm,
-				 &F.hand, &F.handBig, &F.g13, &F.g14, &F.g15, &F.g15b, &F.g16, &F.g17, &F.g18, &F.g19, &F.g21, &F.g30, &F.g34, &F.g46 }) {
+		// Only what's drawn here: its own twelve sizes, in the style's weights (Dear Diary's are light for the text,
+		// regular for what's semibold elsewhere). The kitchen's and the lab's other faces and sizes were built here too and never
+		// drawn, and with a Japanese or Chinese game's letters in each they used up the atlas before the ones drawn had theirs.
+		const bool  diary = Config::Get().uiStyle == 1;
+		const char* text = diary ? "BarlowCondensed-Light.ttf" : "BarlowCondensed-Medium.ttf";
+		const char* bold = diary ? "BarlowCondensed-Regular.ttf" : "BarlowCondensed-SemiBold.ttf";
+		const char* mid = diary ? "BarlowCondensed-Regular.ttf" : "BarlowCondensed-Medium.ttf";
+		const char* sysBold = diary ? "arialn.ttf" : "arialnb.ttf";
+		F = {};
+		F.g15 = load(text, "arialn.ttf", 15.0f, kText);  // (the most used first)
+		F.g18 = load(text, "arialn.ttf", 18.0f, kText);
+		F.g16 = load(text, "arialn.ttf", 16.0f, kText);
+		F.g13 = load(text, "arialn.ttf", 13.0f, kText);
+		F.g14 = load(text, "arialn.ttf", 14.0f, kText);
+		F.g17 = load(text, "arialn.ttf", 17.0f, kText);
+		F.g15b = load(bold, sysBold, 15.0f, kText);
+		F.g19 = load(mid, "arialn.ttf", 19.0f, kText);
+		F.g21 = load(text, "arialn.ttf", 21.0f, kText);
+		F.g30 = load(bold, sysBold, 30.0f, kText);
+		F.g34 = load(bold, sysBold, 34.0f, kText);
+		F.g46 = load(mid, "arialn.ttf", 46.0f, kText);
+		ImFont* any = F.g18 ? F.g18 : F.g15 ? F.g15 : io.Fonts->AddFontDefault();
+		ImFont** const own[] = { &F.g13, &F.g14, &F.g15, &F.g15b, &F.g16, &F.g17, &F.g18, &F.g19, &F.g21, &F.g30, &F.g34, &F.g46 };
+		for (ImFont** f : own) {
 			if (!*f) {
 				*f = any;
 			}
 		}
-		{  // (a light one that didn't load: the usual one)
-			ImFont** dst[] = { &FL.g13, &FL.g14, &FL.g15, &FL.g15b, &FL.g16, &FL.g17, &FL.g18, &FL.g19, &FL.g21, &FL.g30, &FL.g34, &FL.g46 };
-			ImFont** src[] = { &F.g13, &F.g14, &F.g15, &F.g15b, &F.g16, &F.g17, &F.g18, &F.g19, &F.g21, &F.g30, &F.g34, &F.g46 };
-			for (std::size_t i = 0; i < std::size(dst); ++i) {
-				if (!*dst[i]) {
-					*dst[i] = *src[i];
+		// (the kit's others, which nothing here draws with: never null all the same)
+		for (ImFont** f : { &F.sans, &F.sansSemi, &F.tiny, &F.menu, &F.toastLong, &F.toast, &F.titleMid, &F.title, &F.book, &F.bookIt, &F.bookSC, &F.bookSCsm, &F.hand, &F.handBig }) {
+			*f = any;
+		}
+		FL = F;
+		FM = F;
+		// Letters a size went without (too many to build at it) are drawn from the nearest size that has them, stretched: a
+		// little soft, but there, not a row of question marks.
+		int borrowed = 0;
+		if (io.Fonts->Build()) {
+			std::vector<ImWchar> want = extra;
+			want.insert(want.end(), { static_cast<ImWchar>(0x2192), static_cast<ImWchar>(0x2195) });
+			std::vector<std::pair<ImFont*, std::vector<std::pair<ImFont*, ImWchar>>>> gaps;
+			for (ImFont** f : own) {
+				if (std::any_of(gaps.begin(), gaps.end(), [&](const auto& g) { return g.first == *f; })) {
+					continue;
+				}
+				gaps.push_back({ *f, {} });
+				for (const ImWchar c : want) {
+					if ((*f)->FindGlyphNoFallback(c)) {
+						continue;
+					}
+					ImFont* from = nullptr;
+					for (ImFont** o : own) {
+						if ((*o)->FindGlyphNoFallback(c) && (!from || std::abs((*o)->FontSize - (*f)->FontSize) < std::abs(from->FontSize - (*f)->FontSize))) {
+							from = *o;
+						}
+					}
+					if (from) {
+						gaps.back().second.emplace_back(from, c);
+					}
 				}
 			}
+			// (each lender looked up above, before any was lent: a borrowed one is never lent on)
+			for (auto& [f, list] : gaps) {
+				for (const auto& [from, c] : list) {
+					const ImFontGlyph g = *from->FindGlyphNoFallback(c);
+					const float       k = f->FontSize / from->FontSize;
+					f->AddGlyph(nullptr, c, g.X0 * k, g.Y0 * k, g.X1 * k, g.Y1 * k, g.U0, g.V0, g.U1, g.V1, g.AdvanceX * k);
+					++borrowed;
+				}
+				if (!list.empty()) {
+					f->BuildLookupTable();
+				}
+			}
+		} else {
+			spdlog::error("Interface: the fonts couldn't be built");
 		}
-		FM = F;
-		io.FontDefault = F.sans;
+		io.FontDefault = any;
 		auto& st = ImGui::GetStyle();
 		st.WindowRounding = 0.0f;
 		st.WindowBorderSize = 0.0f;
 		st.WindowPadding = ImVec2(0, 0);
 		st.Colors[ImGuiCol_WindowBg] = ImVec4(0, 0, 0, 0);
 		st.Colors[ImGuiCol_Text] = ImVec4(0.945f, 0.933f, 0.91f, 1.0f);
-		if (FontMerge::g_skipped) {
-			spdlog::info("Interface: {} of the larger sizes left without the letters beyond Latin-1, to keep the font atlas within the graphics card's limit", FontMerge::g_skipped);
+		if (borrowed) {
+			spdlog::info("Interface: {} letters at the larger sizes drawn from a smaller size's, to keep the font atlas within the graphics card's limit", borrowed);
 		}
 		spdlog::info("Interface: scale {:.2f}, fonts {}; {} letters beyond Latin-1 in the game's names, from {} Windows font(s)", g_ui,
 			std::filesystem::exists(ours + "BarlowCondensed-Medium.ttf", ec) ? "ours" : "Windows'", extra.size(), fallbacks.size());

@@ -4,7 +4,10 @@
 #include "Overlay.h"
 
 #include "Config.h"
+#include "Lang.h"
 #include "Enchant.h"
+
+#include <tuple>
 
 #define IMGUI_DEFINE_MATH_OPERATORS
 #include <imgui.h>
@@ -47,6 +50,7 @@ namespace Overlay
 		std::atomic<float> g_mx{ 0.0f }, g_my{ 0.0f };
 		// the game's own pointer (vanilla or a cursor mod's) is the one shown: ours follows it while the mouse is in use
 		std::atomic<bool> g_gameCur{ false };
+		std::atomic<bool> g_broken{ false };       // drawing crashed once: not tried again this session
 		float             g_lastGame[2]{ -1.0f, -1.0f };
 		bool              g_drewInMenu = false;
 		ID3D11Texture2D*  g_target = nullptr;  // the interface layer this frame is drawn into, when not the back buffer  // drawn under the game's cursor this frame (from the menu), not at Present
@@ -536,6 +540,15 @@ namespace Overlay
 			g_presses.clear();
 			g_keys.clear();
 		}
+		// (a stick, trigger or wheel left as it was when it last closed: its release went to the game, not to us)
+		for (auto* st : { &g_stickL, &g_stickR }) {
+			(*st)[0] = 0.0f;
+			(*st)[1] = 0.0f;
+		}
+		g_padHeld = false;
+		g_ltHeld = false;
+		g_orbit = false;
+		g_wheel = 0;
 		if (a_open) {
 			g_center = true;
 		}
@@ -710,6 +723,14 @@ namespace Overlay
 		Frame();
 	}
 
+	void DrawBroke()
+	{
+		g_broken = true;
+		g_target = nullptr;
+		Render3D::SetTarget(nullptr);
+	}
+	bool Broken() { return g_broken.load(); }
+
 	bool GameCursorShown() { return g_gameCur.load(); }
 
 	float SecondsSinceDrawn()
@@ -738,7 +759,7 @@ namespace Overlay
 	{
 		// drawn from our menu, in the middle of the game's interface, so the menus above ours (the game's cursor) draw
 		// over the lab; only when the interface is drawing straight into the back buffer, else at Present as before
-		if (!g_sc || !g_ctx || !g_open || g_imguiFailed) {
+		if (!g_sc || !g_ctx || !g_open || g_imguiFailed || g_broken) {
 			return;
 		}
 		ID3D11RenderTargetView* bound = nullptr;
@@ -808,7 +829,7 @@ namespace Overlay
 	void Frame()
 	{
 		IDXGISwapChain* sc = g_sc;
-		if (!sc || !g_open) {
+		if (!sc || !g_open || g_broken) {
 			return;
 		}
 		if (!g_imguiReady && !g_imguiFailed) {
@@ -904,9 +925,11 @@ namespace Overlay
 
 		// the interface size changed in the settings: rebuild the fonts at the new size (once it's held still a moment)
 		{
-			static float s_applied = Config::Get().uiScale, s_seen = s_applied;
-			static auto  s_seenAt = std::chrono::steady_clock::now();
-			const float  want = Config::Get().uiScale;
+			// (and the interface style, which has its own weights, or the translation, whose letters may be new)
+			using Key = std::tuple<float, bool, int>;
+			const Key   want{ Config::Get().uiScale, Config::Get().uiStyle == 1, Lang::Generation() };
+			static Key  s_applied = want, s_seen = want;
+			static auto s_seenAt = std::chrono::steady_clock::now();
 			if (want != s_seen) {
 				s_seen = want;
 				s_seenAt = now;
@@ -916,7 +939,7 @@ namespace Overlay
 				io.Fonts->Clear();
 				Enchant::SetupUi(g_screenH.load());
 				ImGui_ImplDX11_InvalidateDeviceObjects();
-				spdlog::info("Interface size {:.2f}: fonts rebuilt", want);
+				spdlog::info("Interface size {:.2f}: fonts rebuilt", std::get<0>(want));
 			}
 		}
 		ImGui_ImplDX11_NewFrame();

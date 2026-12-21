@@ -2126,6 +2126,16 @@ float4 PSCompositeFx(FSOut i) : SV_Target
 		}
 		g_measured.clear();
 		g_geoms.clear();
+		// and what was still waiting to be read (closed at once): read later, it could be taken for another mesh's
+		for (const auto& j : g_measureJobs) {
+			j.vb->Release();
+		}
+		g_measureJobs.clear();
+		for (const auto& j : g_geomJobs) {
+			j.vb->Release();
+			j.ib->Release();
+		}
+		g_geomJobs.clear();
 	}
 
 	void RequestGeometry(std::uint64_t a_id, ID3D11Buffer* a_vb, ID3D11Buffer* a_ib, std::uint64_t a_desc, std::uint32_t a_vertexCount, std::uint32_t a_indexCount,

@@ -967,6 +967,10 @@ namespace Enchant
 			if (Scene::IsOpen()) {
 				return;
 			}
+			if (Overlay::Broken()) {
+				spdlog::info("Drawing the enchanter crashed earlier: the game's own until the game's restarted");
+				return;
+			}
 			ShowCrafting(false);
 			Scene::Open();
 			BuildScene();
@@ -2737,6 +2741,7 @@ namespace Enchant
 		Overlay::RumbleTick();
 		if (paused) {
 			Overlay::TakePresses();
+			Overlay::TakeKeys();  // (typed into the Steam overlay, not here: a chat's Enter would answer a card once it closed)
 			g_lmb = false;
 			return;
 		}
@@ -2747,7 +2752,7 @@ namespace Enchant
 		}
 		if (auto* pc = RE::PlayerCharacter::GetSingleton(); pc && pc->IsInCombat() && g_phase != Phase::Result) {
 			spdlog::info("In combat: left the enchanter, the game's own {} is kept", g_job.name);
-			RE::SendHUDMessage::ShowHUDMessage("You're in a fight: the enchanter's own enchantment is kept.");
+			RE::SendHUDMessage::ShowHUDMessage(Tr("You're in a fight: the enchanter's own enchantment is kept.").c_str());
 			CloseWork();
 			return;
 		}
@@ -2756,7 +2761,7 @@ namespace Enchant
 		if (s_undrawn > 6.0) {
 			s_undrawn = 0.0;
 			spdlog::error("The enchanter couldn't draw for 6 s: closed, the game's own {} is kept", g_job.name);
-			RE::SendHUDMessage::ShowHUDMessage("Hearthenchant couldn't draw the enchanter here, so the game's own enchantment was kept. See Hearthenchant.log.");
+			RE::SendHUDMessage::ShowHUDMessage(Tr("Hearthenchant couldn't draw the enchanter here, so the game's own enchantment was kept. See Hearthenchant.log.").c_str());
 			CloseWork();
 			return;
 		}
